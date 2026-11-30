@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
+import { fetchClasses } from "@/lib/classes";
 import PortalNav from "@/components/PortalNav";
 import { teacherApi } from "@/lib/teacherApi";
 
@@ -95,7 +96,7 @@ export default function TeacherShell({ children }: { children: React.ReactNode }
         teacherRow
           ? supabase.from("timetable_entries").select("*, classes(name)").eq("teacher_id", teacherRow.id)
           : Promise.resolve({ data: [] as any[], error: null }),
-        supabase.from("classes").select("*").order("grade"),
+        fetchClasses(),
         profile.role === "teacher" ? teacherApi("/api/teacher/my-classes") : Promise.resolve(null),
       ]);
 

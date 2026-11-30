@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MessageCircle, Copy, Printer, Pencil, Eye } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
+import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
 import ClassSelect from "@/components/ClassSelect";
 import AttendanceMarker from "@/components/AttendanceMarker";
@@ -76,7 +77,7 @@ export default function AdminAttendancePage() {
       }
       const [{ data: profile }, { data: cls }] = await Promise.all([
         supabase.from("profiles").select("role, full_name").eq("id", session.user.id).single(),
-        supabase.from("classes").select("*").order("grade"),
+        fetchClasses(),
       ]);
       if (!profile || profile.role !== "admin") {
         router.replace(profile?.role ? `/${profile.role}` : "/login");

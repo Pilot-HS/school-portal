@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
+import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
 
 export default function ExamDetailPage() {
@@ -40,7 +41,7 @@ export default function ExamDetailPage() {
 
       const [{ data: examRow }, { data: classData }, { data: subjectData }] = await Promise.all([
         supabase.from("exams").select("*").eq("id", examId).single(),
-        supabase.from("classes").select("*").order("grade"),
+        fetchClasses(),
         supabase.from("subjects").select("*").order("name"),
       ]);
       setExam(examRow);

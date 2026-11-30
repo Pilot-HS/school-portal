@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
+import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
 import CustomFieldInputs from "@/components/CustomFieldInputs";
 
@@ -23,7 +24,7 @@ export default function NewStudentPage() {
 
   async function loadDropdownData() {
     const [{ data: classData }, { data: studentProfiles }, { data: parentProfiles }, { data: existingStudents }, { data: years }] = await Promise.all([
-      supabase.from("classes").select("*").order("grade"),
+      fetchClasses(),
       supabase.from("profiles").select("id, full_name").eq("role", "student"),
       supabase.from("profiles").select("id, full_name").eq("role", "parent"),
       supabase.from("students").select("profile_id, parent_profile_id"),

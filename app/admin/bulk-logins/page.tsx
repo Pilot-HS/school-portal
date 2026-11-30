@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, Printer, KeyRound } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
+import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
 import { classLabel } from "@/lib/teacherUi";
 
@@ -49,7 +50,7 @@ export default function BulkLoginsPage() {
       }
       const [{ data: profile }, { data: cls }] = await Promise.all([
         supabase.from("profiles").select("role, full_name").eq("id", session.user.id).single(),
-        supabase.from("classes").select("*").order("grade"),
+        fetchClasses(),
       ]);
       if (!profile || profile.role !== "admin") {
         router.replace(profile?.role ? `/${profile.role}` : "/login");

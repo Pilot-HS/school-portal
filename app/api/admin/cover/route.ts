@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { logAudit } from "@/lib/audit";
 import { requireAdmin } from "@/lib/adminAuth";
 import { supabaseAdmin } from "@/lib/admissionShared";
+import { sortClasses } from "@/lib/classSort";
 
 function setupProblem(error: any) {
   const msg = String(error?.message || "");
@@ -43,7 +44,7 @@ export async function GET(request: Request) {
       note: c.note,
     })),
     teachers: (teachers.data || []).filter((t: any) => t.is_active !== false).map((t: any) => ({ id: t.id, full_name: t.full_name })),
-    classes: (classes.data || []).map((c: any) => ({ id: c.id, label: className[String(c.id)] })),
+    classes: sortClasses(classes.data || []).map((c: any) => ({ id: c.id, label: className[String(c.id)] })),
   });
 }
 

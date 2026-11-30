@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
+import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -52,7 +53,7 @@ export default function TimetablePage() {
       setFullName(profile.full_name);
 
       const [{ data: classData }, { data: teacherData }] = await Promise.all([
-        supabase.from("classes").select("*").order("grade"),
+        fetchClasses(),
         supabase.from("teachers").select("*").order("full_name"),
       ]);
       setClasses(classData || []);

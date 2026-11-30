@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
+import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
 import { classLabel } from "@/lib/teacherUi";
 
@@ -49,7 +50,7 @@ export default function PromoteStudentsPage() {
         return;
       }
       setFullName(profile.full_name);
-      const { data: classData } = await supabase.from("classes").select("*").order("grade");
+      const { data: classData } = await fetchClasses();
       setClasses(classData || []);
       setLoading(false);
     })();

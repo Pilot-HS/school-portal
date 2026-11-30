@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
+import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
 
 export default function ConvertApplicationPage() {
@@ -48,7 +49,7 @@ export default function ConvertApplicationPage() {
 
       const [{ data: app }, { data: classData }] = await Promise.all([
         supabase.from("admission_applications").select("*").eq("id", applicationId).single(),
-        supabase.from("classes").select("*").order("grade"),
+        fetchClasses(),
       ]);
 
       if (app) {

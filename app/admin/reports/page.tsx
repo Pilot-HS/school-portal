@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
+import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
 import { getGradeForPercentage } from "@/lib/grading";
 
@@ -36,7 +37,7 @@ export default function ReportsPage() {
       }
       setFullName(profile.full_name);
 
-      const { data: classData } = await supabase.from("classes").select("*").order("grade");
+      const { data: classData } = await fetchClasses();
       setClasses(classData || []);
       setLoading(false);
     })();

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
+import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
 import CustomFieldInputs from "@/components/CustomFieldInputs";
 
@@ -65,7 +66,7 @@ export default function EditStudentPage() {
 
       const [{ data: studentRow }, { data: classData }, { data: studentProfiles }, { data: parentProfiles }, { data: years }, { data: historyRows }, { data: fields }] = await Promise.all([
         supabase.from("students").select("*").eq("id", studentId).single(),
-        supabase.from("classes").select("*").order("grade"),
+        fetchClasses(),
         supabase.from("profiles").select("id, full_name").eq("role", "student"),
         supabase.from("profiles").select("id, full_name").eq("role", "parent"),
         supabase.from("academic_years").select("*").order("label", { ascending: false }),

@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/admissionShared";
 import { fetchAllRows } from "@/lib/fetchAll";
 import { holidaysBetween } from "@/lib/holidays";
 import { isSunday } from "@/lib/attendanceStats";
+import { sortClasses } from "@/lib/classSort";
 
 export const maxDuration = 60;
 
@@ -41,7 +42,7 @@ export async function GET(request: Request) {
     });
 
     const sunday = isSunday(date);
-    const classes = (classesRes.data || []).map((c: any) => {
+    const classes = sortClasses(classesRes.data || []).map((c: any) => {
       const id = String(c.id);
       const label = c.name || [c.grade, c.section].filter(Boolean).join("-");
       const kids = active.filter((s: any) => String(s.class_id) === id);
