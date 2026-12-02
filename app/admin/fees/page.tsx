@@ -63,7 +63,10 @@ export default function FeesListPage() {
     <AdminLayout active="fees" fullName={fullName}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
         <h1 style={{ fontSize: "1.4rem", margin: 0 }}>Fees</h1>
-        <Link href="/admin/fees/new" className="btn btn-primary">Add Fee Record</Link>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <Link href="/admin/exam-fees" className="btn btn-outline">Exam Fee Collection</Link>
+          <Link href="/admin/fees/new" className="btn btn-primary">Add Fee Record</Link>
+        </div>
       </div>
 
       <div className="portal-panel">

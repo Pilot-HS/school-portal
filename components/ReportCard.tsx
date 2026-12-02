@@ -1,4 +1,6 @@
 // One printable report card. It only displays what it is given.
+import QrCode from "@/components/QrCode";
+import { RESULT_STATUS_SHORT } from "@/lib/examHelpers";
 
 export type RcStudent = {
   id: string;
@@ -7,7 +9,20 @@ export type RcStudent = {
   gr_number?: string | null;
   house?: string | null;
   class_name: string;
-  results: { exam_id?: string; exam_name: string; term?: string | null; subject: string; marks_obtained: number; total_marks: number }[];
+  qr_token?: string | null;
+  results: {
+    exam_id?: string;
+    exam_name: string;
+    term?: string | null;
+    subject: string;
+    marks_obtained: number;
+    total_marks: number;
+    result_status?: string | null;
+    exam_status?: string | null;
+  }[];
+  // class position and pass/fail per exam id, and the signatures used for the verification QR
+  standings?: Record<string, { rank: number; of: number; total: number; max: number; pct: number; result: "PASS" | "FAIL"; failed: string[] }>;
+  sigs?: Record<string, string>;
   attendance: { present: number; late?: number; absent: number; leave: number };
 };
 export type RcBand = { grade_label: string; min_percentage: number; max_percentage: number; remarks?: string | null };
@@ -62,21 +77,47 @@ export default function ReportCard({
   const subjects = Array.from(new Set(rows.map((r) => r.subject))).sort((a, b) => a.localeCompare(b));
 
   const cell = (subject: string, ek: string) => rows.find((r) => r.subject === subject && examKey(r) === ek);
+  // Medical-leave and withdrawn papers are left out of the totals; an absent paper counts as 0 marks
+  const counts = (r: { result_status?: string | null }) => !r.result_status || r.result_status === "present" || r.result_status === "absent";
+  const got = (r: { marks_obtained: number; result_status?: string | null }) => (r.result_status === "absent" ? 0 : Number(r.marks_obtained || 0));
+  const sum = (rs: typeof rows) => {
+    const used = rs.filter(counts);
+    return { got: used.reduce((a, r) => a + got(r), 0), max: used.reduce((a, r) => a + Number(r.total_marks || 0), 0) };
+  };
   const examTotals = exams.map((ek) => {
-    const rs = rows.filter((r) => examKey(r) === ek);
-    const got = rs.reduce((a, r) => a + Number(r.marks_obtained || 0), 0);
-    const max = rs.reduce((a, r) => a + Number(r.total_marks || 0), 0);
-    return { got, max, pct: max > 0 ? (got / max) * 100 : null };
+    const t = sum(rows.filter((r) => examKey(r) === ek));
+    return { ...t, pct: t.max > 0 ? (t.got / t.max) * 100 : null };
   });
-  const subjectTotals = subjects.map((s) => {
-    const rs = rows.filter((r) => r.subject === s);
-    const got = rs.reduce((a, r) => a + Number(r.marks_obtained || 0), 0);
-    const max = rs.reduce((a, r) => a + Number(r.total_marks || 0), 0);
-    return { got, max, pct: max > 0 ? (got / max) * 100 : null };
+  const subjectTotals = subjects.map((sb) => {
+    const t = sum(rows.filter((r) => r.subject === sb));
+    return { ...t, pct: t.max > 0 ? (t.got / t.max) * 100 : null };
   });
-  const grandGot = rows.reduce((a, r) => a + Number(r.marks_obtained || 0), 0);
-  const grandMax = rows.reduce((a, r) => a + Number(r.total_marks || 0), 0);
+  const grand = sum(rows);
+  const grandGot = grand.got;
+  const grandMax = grand.max;
   const overall = grandMax > 0 ? (grandGot / grandMax) * 100 : null;
+
+  // class position of each shown exam
+  const examIdOf = (ek: string) => rows.find((r) => examKey(r) === ek && r.exam_id)?.exam_id || null;
+  const positions = exams
+    .map((ek) => {
+      const id = examIdOf(ek);
+      const st = id && student.standings ? student.standings[id] : null;
+      return st ? { ek, ...st } : null;
+    })
+    .filter(Boolean) as { ek: string; rank: number; of: number; total: number; max: number; pct: number; result: "PASS" | "FAIL"; failed: string[] }[];
+  const unpublished = rows.some((r) => r.exam_status && r.exam_status !== "published");
+
+  // verification QR: lets anyone check on the school website that these marks are genuine
+  const verifyPairs = exams
+    .map((ek) => {
+      const id = examIdOf(ek);
+      const sig = id && student.sigs ? student.sigs[id] : null;
+      return id && sig ? `${String(id).slice(0, 8)}.${sig}` : null;
+    })
+    .filter(Boolean) as string[];
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const verifyUrl = student.qr_token && verifyPairs.length > 0 && !unpublished && origin ? `${origin}/v/${student.qr_token}?e=${verifyPairs.join(",")}` : "";
 
   const att = student.attendance;
   const attended = att.present + (att.late || 0);
@@ -90,6 +131,7 @@ export default function ReportCard({
         <div className="rc-school">{school}</div>
         <div className="rc-title">STUDENT REPORT CARD</div>
         {yearLabel && <div className="rc-year">Academic Year {yearLabel}</div>}
+        {unpublished && <div className="rc-year" style={{ color: "#a13636", fontWeight: 700 }}>DRAFT: results not published yet</div>}
       </div>
 
       <div className="rc-info">
@@ -121,7 +163,8 @@ export default function ReportCard({
                   <td style={{ textAlign: "left" }}>{s}</td>
                   {exams.map((ek) => {
                     const c = cell(s, ek);
-                    return <td key={ek}>{c ? `${fmt(Number(c.marks_obtained))}/${fmt(Number(c.total_marks))}` : "—"}</td>;
+                    const flagged = c && c.result_status && c.result_status !== "present";
+                    return <td key={ek}>{c ? (flagged ? <strong>{RESULT_STATUS_SHORT[c.result_status as string] || c.result_status}</strong> : `${fmt(Number(c.marks_obtained))}/${fmt(Number(c.total_marks))}`) : "—"}</td>;
                   })}
                   <td>{fmt(st.got)}/{fmt(st.max)}</td>
                   <td>{st.pct === null ? "—" : `${Math.round(st.pct)}%`}</td>
@@ -144,6 +187,25 @@ export default function ReportCard({
         </table>
       )}
 
+      {positions.length > 0 && (
+        <table className="rc-table rc-pos">
+          <thead>
+            <tr><th style={{ textAlign: "left" }}>Exam</th><th>Marks</th><th>%</th><th>Position in class</th><th>Result</th></tr>
+          </thead>
+          <tbody>
+            {positions.map((p) => (
+              <tr key={p.ek}>
+                <td style={{ textAlign: "left" }}>{p.ek}</td>
+                <td>{fmt(p.total)}/{fmt(p.max)}</td>
+                <td>{Math.round(p.pct)}%</td>
+                <td><strong>{p.rank}</strong> of {p.of}</td>
+                <td><strong>{p.result}</strong>{p.result === "FAIL" && p.failed.length > 0 ? <div style={{ fontSize: "0.85em" }}>{p.failed.join(", ")}</div> : null}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
       <div className="rc-att">
         <strong>Attendance:</strong> {attTotal === 0 ? "No attendance recorded." : `${attended} present${att.late ? ` (${att.late} late)` : ""}, ${att.absent} absent, ${att.leave} on leave out of ${attTotal} days (${attPct}%)`}
       </div>
@@ -151,6 +213,16 @@ export default function ReportCard({
       <div className="rc-remark">
         <strong>Remarks:</strong> {finalRemark || "—"}
       </div>
+
+      {verifyUrl && (
+        <div className="rc-verify">
+          <QrCode value={verifyUrl} size={78} />
+          <div>
+            <strong>Scan to verify this report card</strong>
+            <div>Opens the school&apos;s record and confirms that the marks printed here are genuine.</div>
+          </div>
+        </div>
+      )}
 
       <div className="rc-sign">
         <div><span />Class Teacher</div>

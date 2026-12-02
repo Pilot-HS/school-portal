@@ -24,6 +24,11 @@ import {
   CalendarDays,
   Medal,
   CalendarRange,
+  ScanLine,
+  QrCode,
+  ShieldCheck,
+  BarChart3,
+  RotateCcw,
   MoreHorizontal,
   Globe,
   Download,
@@ -63,6 +68,18 @@ const GROUPS: { title: string | null; items: NavItem[] }[] = [
     ],
   },
   {
+    title: "Exam System",
+    items: [
+      { key: "exam-schedule", href: "/admin/exams-schedule", label: "Exam Schedule & Slips", icon: CalendarRange, extra: true },
+      { key: "exam-fees", href: "/admin/exam-fees", label: "Exam Fees", icon: Wallet, extra: true },
+      { key: "exam-results", href: "/admin/exam-results", label: "Publish Results", icon: ShieldCheck, extra: true },
+      { key: "exam-analysis", href: "/admin/exam-analysis", label: "Result Analysis", icon: BarChart3, extra: true },
+      { key: "rechecks", href: "/admin/rechecks", label: "Re-check Requests", icon: RotateCcw, extra: true },
+      { key: "exam-hall", href: "/admin/exam-hall", label: "Exam Hall (QR)", icon: ScanLine, extra: true },
+      { key: "qr-codes", href: "/admin/students/qr-codes", label: "Student QR Codes", icon: QrCode, extra: true },
+    ],
+  },
+  {
     title: "School",
     items: [
       { key: "fees", href: "/admin/fees", label: "Fees", icon: Wallet },
@@ -91,7 +108,6 @@ const GROUPS: { title: string | null; items: NavItem[] }[] = [
       { key: "staff-attendance", href: "/admin/staff-attendance", label: "Staff Attendance", icon: Clock, extra: true },
       { key: "subjects", href: "/admin/subjects", label: "Subjects", icon: Library, extra: true },
       { key: "houses", href: "/admin/houses", label: "Houses", icon: Flag, extra: true },
-      { key: "exam-schedule", href: "/admin/exams-schedule", label: "Exam Schedule", icon: CalendarRange, extra: true },
       { key: "grading", href: "/admin/grading-scale", label: "Grading Scale", icon: Medal, extra: true },
       { key: "years", href: "/admin/academic-years", label: "Academic Years", icon: CalendarDays, extra: true },
     ],

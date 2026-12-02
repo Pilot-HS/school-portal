@@ -19,14 +19,20 @@ import ReportCard from "@/components/ReportCard";
 import AttendanceRegister from "@/components/AttendanceRegister";
 import { teacherApi } from "@/lib/teacherApi";
 import { Printer } from "lucide-react";
+import Link from "next/link";
+import QrCode from "@/components/QrCode";
+import ExamSlip from "@/components/ExamSlip";
+import { studentQrUrl } from "@/lib/qr";
+import { dayName, fmtDate, fmtTimeRange, RESULT_STATUS_SHORT } from "@/lib/examHelpers";
 import { localISODate, formatDate } from "@/lib/teacherUi";
 
-type TabKey = "overview" | "attendance" | "homework" | "results" | "report" | "fees" | "timetable";
+type TabKey = "overview" | "attendance" | "homework" | "exams" | "results" | "report" | "fees" | "timetable";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "overview", label: "Overview" },
   { key: "attendance", label: "Attendance" },
   { key: "homework", label: "Homework" },
+  { key: "exams", label: "Exams" },
   { key: "results", label: "Results" },
   { key: "report", label: "Report Card" },
   { key: "fees", label: "Fees" },
@@ -55,6 +61,45 @@ export default function StudentView({
   const [notices, setNotices] = useState<any[]>([]);
   const [card, setCard] = useState<any>(null);
   const [cardState, setCardState] = useState<"idle" | "loading" | "error">("idle");
+  // exam system: results with position, fees with receipts, exam schedule, slip and re-check requests
+  const [overview, setOverview] = useState<any>(null);
+  const [slipExamId, setSlipExamId] = useState("");
+  const [slipData, setSlipData] = useState<any>(null);
+  const [slipError, setSlipError] = useState("");
+  const [recheckFor, setRecheckFor] = useState("");
+  const [recheckReason, setRecheckReason] = useState("");
+  const [recheckMsg, setRecheckMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [origin, setOrigin] = useState("");
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  async function loadOverview() {
+    const { ok, data } = await teacherApi(`/api/student/exam-overview?student_id=${student.id}`);
+    setOverview(ok ? data : null);
+  }
+
+  async function openSlip(examId: string) {
+    setSlipExamId(examId);
+    setSlipData(null);
+    setSlipError("");
+    const { ok, data } = await teacherApi(`/api/exam-slips?exam_id=${examId}&student_id=${student.id}`);
+    if (ok) setSlipData(data);
+    else setSlipError(data.error || "Could not open the slip.");
+  }
+
+  async function sendRecheck(resultId: string) {
+    setRecheckMsg(null);
+    const { ok, data } = await teacherApi("/api/recheck/request", { body: { exam_result_id: resultId, reason: recheckReason } });
+    if (!ok) {
+      setRecheckMsg({ type: "error", text: data.error || "Could not send the request." });
+      return;
+    }
+    setRecheckMsg({ type: "success", text: "Request sent. The school will look at it." });
+    setRecheckFor("");
+    setRecheckReason("");
+    await loadOverview();
+  }
 
   // Notices are the same for every child, so they load once
   useEffect(() => {
@@ -99,6 +144,10 @@ export default function StudentView({
       if (att.error || asg.error || res.error || fee.error || tt.error) {
         setLoadError("Some information couldn't be loaded. Please check your internet and try again.");
       }
+      await loadOverview();
+      if (cancelled) return;
+      setSlipExamId("");
+      setSlipData(null);
       setAttendance(att.data || []);
       setAssignments(asg.data || []);
       setResults(res.data || []);
@@ -163,8 +212,11 @@ export default function StudentView({
     : null;
 
   // Fees
-  const unpaid = fees.filter((f) => f.status !== "paid");
-  const unpaidTotal = unpaid.reduce((a, f) => a + (Number(f.amount) || 0), 0);
+  const feeRows: any[] = overview
+    ? overview.fees
+    : fees.map((f) => ({ id: f.id, charge_name: f.charge_name, amount: Number(f.amount) || 0, discount: 0, status: f.status, paid: f.status === "paid" ? Number(f.amount) || 0 : 0, balance: f.status === "paid" ? 0 : Number(f.amount) || 0, payments: [] }));
+  const unpaid = feeRows.filter((f) => f.balance > 0);
+  const unpaidTotal = unpaid.reduce((a, f) => a + f.balance, 0);
 
   // Today's classes
   const todaysPeriods = timetable
@@ -185,6 +237,15 @@ export default function StudentView({
 
       {tab === "overview" && (
         <>
+          {student.qr_token && origin && (
+            <div className="portal-panel" style={{ display: "flex", gap: 14, alignItems: "center" }}>
+              <QrCode value={studentQrUrl(origin, student.qr_token)} size={92} />
+              <div>
+                <h2 style={{ margin: "0 0 4px" }}>My QR code</h2>
+                <p className="form-note" style={{ margin: 0 }}>Your ID code. It is printed on your exam slip. Teachers scan it to open your record; nobody can see anything without logging in.</p>
+              </div>
+            </div>
+          )}
           <div className="t-stats">
             <div className="t-stat">
               <div className="icon-badge icon-badge-green"><CalendarCheck size={18} /></div>
@@ -346,36 +407,145 @@ export default function StudentView({
       )}
 
       {tab === "results" && (
-        results.length === 0 ? (
-          <div className="portal-panel"><div className="t-empty"><Award size={28} />No results recorded yet.</div></div>
+        overview ? (
+          overview.exams.length === 0 ? (
+            <div className="portal-panel"><div className="t-empty"><Award size={28} />No results are published yet.</div></div>
+          ) : (
+            <>
+              {recheckMsg && <p className={recheckMsg.type === "success" ? "success-text" : "error-text"} role="status">{recheckMsg.text}</p>}
+              {overview.exams.map((ex: any, i: number) => (
+                <div className="portal-panel" key={ex.exam_id || i}>
+                  <div className="t-row-between" style={{ flexWrap: "wrap", gap: 8 }}>
+                    <h2 style={{ margin: 0 }}>{ex.name}{ex.term ? ` · ${ex.term}` : ""}</h2>
+                    {ex.standing && (
+                      <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                        <span className="pill pill-gray">{ex.standing.total}/{ex.standing.max} · {Math.round(ex.standing.pct)}%</span>
+                        <span className="pill pill-green">Position {ex.standing.rank} of {ex.standing.of}</span>
+                        <span className={`pill ${ex.standing.result === "PASS" ? "pill-green" : "pill-red"}`}>{ex.standing.result}</span>
+                      </span>
+                    )}
+                  </div>
+                  <div style={{ overflowX: "auto", marginTop: 8 }}>
+                    <table className="data-table">
+                      <thead><tr><th>Subject</th><th>Marks</th><th>%</th><th></th></tr></thead>
+                      <tbody>
+                        {ex.rows.map((r: any) => (
+                          <tr key={r.id}>
+                            <td>{r.subject}</td>
+                            <td>{r.result_status !== "present" ? <span className={`flag-pill ${r.result_status}`}>{RESULT_STATUS_SHORT[r.result_status] || r.result_status}</span> : `${r.marks_obtained} / ${r.total_marks}`}</td>
+                            <td>{r.result_status === "present" && r.total_marks > 0 ? `${Math.round((r.marks_obtained / r.total_marks) * 100)}%` : "—"}</td>
+                            <td>
+                              {r.result_status === "present" && ex.exam_id && (
+                                r.recheck ? (
+                                  <span className={`pill ${r.recheck.status === "pending" ? "pill-amber" : r.recheck.status === "approved" ? "pill-green" : "pill-gray"}`} title={r.recheck.admin_note || ""}>
+                                    Re-check {r.recheck.status === "pending" ? "requested" : r.recheck.status}
+                                    {r.recheck.status === "approved" && r.recheck.new_marks !== null && r.recheck.new_marks !== undefined ? ` (${r.recheck.old_marks} → ${r.recheck.new_marks})` : ""}
+                                  </span>
+                                ) : (
+                                  <button className="btn btn-outline" style={{ padding: "3px 9px", fontSize: "0.75rem" }} onClick={() => { setRecheckFor(recheckFor === r.id ? "" : r.id); setRecheckReason(""); setRecheckMsg(null); }}>Ask for re-check</button>
+                                )
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {ex.rows.some((r: any) => r.id === recheckFor) && (
+                    <div style={{ marginTop: 10, maxWidth: 420 }}>
+                      <div className="form-field">
+                        <label htmlFor="rc_reason">Why do you want this mark checked?</label>
+                        <input id="rc_reason" value={recheckReason} onChange={(e) => setRecheckReason(e.target.value)} placeholder="For example: one answer was not counted" />
+                      </div>
+                      <button className="btn btn-primary" onClick={() => sendRecheck(recheckFor)}>Send request</button>{" "}
+                      <button className="btn btn-outline" onClick={() => setRecheckFor("")}>Cancel</button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </>
+          )
         ) : (
-          Array.from(groups.entries()).map(([examName, rows]) => {
-            const got = rows.reduce((a, r) => a + (Number(r.marks_obtained) || 0), 0);
-            const max = rows.reduce((a, r) => a + (Number(r.total_marks) || 0), 0);
-            return (
-              <div className="portal-panel" key={examName}>
-                <div className="t-row-between">
-                  <h2 style={{ margin: 0 }}>{examName}</h2>
-                  {max > 0 && <span className="pill pill-green">{got}/{max} · {Math.round((got / max) * 100)}%</span>}
+          results.length === 0 ? (
+            <div className="portal-panel"><div className="t-empty"><Award size={28} />No results recorded yet.</div></div>
+          ) : (
+            Array.from(groups.entries()).map(([examName, rows]) => {
+              const got = rows.reduce((a, r) => a + (Number(r.marks_obtained) || 0), 0);
+              const max = rows.reduce((a, r) => a + (Number(r.total_marks) || 0), 0);
+              return (
+                <div className="portal-panel" key={examName}>
+                  <div className="t-row-between">
+                    <h2 style={{ margin: 0 }}>{examName}</h2>
+                    {max > 0 && <span className="pill pill-green">{got}/{max} · {Math.round((got / max) * 100)}%</span>}
+                  </div>
+                  <div style={{ overflowX: "auto", marginTop: 8 }}>
+                    <table className="data-table">
+                      <thead><tr><th>Subject</th><th>Marks</th><th>%</th></tr></thead>
+                      <tbody>
+                        {rows.map((r) => (
+                          <tr key={r.id}>
+                            <td>{r.subject}</td>
+                            <td>{r.marks_obtained} / {r.total_marks}</td>
+                            <td>{Number(r.total_marks) > 0 ? `${Math.round((Number(r.marks_obtained) / Number(r.total_marks)) * 100)}%` : "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-                <div style={{ overflowX: "auto", marginTop: 8 }}>
-                  <table className="data-table">
-                    <thead><tr><th>Subject</th><th>Marks</th><th>%</th></tr></thead>
-                    <tbody>
-                      {rows.map((r) => (
-                        <tr key={r.id}>
-                          <td>{r.subject}</td>
-                          <td>{r.marks_obtained} / {r.total_marks}</td>
-                          <td>{Number(r.total_marks) > 0 ? `${Math.round((Number(r.marks_obtained) / Number(r.total_marks)) * 100)}%` : "—"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            );
-          })
+              );
+            })
+          )
         )
+      )}
+
+      {tab === "exams" && (
+        <>
+          <div className="portal-panel no-print">
+            <h2>Upcoming Exam Papers</h2>
+            {!overview || overview.schedule.length === 0 ? (
+              <div className="t-empty"><CalendarDays size={28} />No exam papers are scheduled right now.</div>
+            ) : (
+              overview.schedule.map((ex: any) => (
+                <div key={ex.exam_id} style={{ marginBottom: 16 }}>
+                  <div className="t-row-between" style={{ flexWrap: "wrap", gap: 8 }}>
+                    <strong>{ex.exam_name}{ex.term ? ` · ${ex.term}` : ""}</strong>
+                    <button className="btn btn-outline" style={{ padding: "4px 10px", fontSize: "0.78rem" }} onClick={() => openSlip(ex.exam_id)}>View / print my exam slip</button>
+                  </div>
+                  <div style={{ overflowX: "auto" }}>
+                    <table className="data-table">
+                      <thead><tr><th>Date</th><th>Day</th><th>Time</th><th>Subject</th><th>Room</th></tr></thead>
+                      <tbody>
+                        {ex.papers.map((p: any) => (
+                          <tr key={p.id}><td>{fmtDate(p.exam_date)}</td><td>{dayName(p.exam_date)}</td><td>{fmtTimeRange(p.start_time, p.end_time)}</td><td>{p.subject}</td><td>{p.room || "—"}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {slipError && <div className="t-error no-print" role="alert"><span>{slipError}</span></div>}
+          {slipExamId && !slipData && !slipError && <div className="skeleton no-print" style={{ height: 200 }} />}
+          {slipData && slipData.slips[0] && (
+            slipData.slips[0].blocked ? (
+              <div className="slip-blocked no-print">
+                Your exam slip is on hold because the exam fee is not fully paid (PKR {Number(slipData.slips[0].balance).toLocaleString()} left). Please pay at the school office and the slip will open here.
+              </div>
+            ) : (
+              <>
+                <div className="no-print" style={{ marginBottom: 12 }}>
+                  <button className="btn btn-primary" onClick={() => window.print()}><Printer size={15} /> Print / Save as PDF</button>
+                </div>
+                <div className="rc-preview">
+                  <ExamSlip slip={slipData.slips[0]} examName={slipData.exam.name} term={slipData.exam.term} yearLabel={slipData.year_label} />
+                </div>
+              </>
+            )
+          )}
+        </>
       )}
 
       {tab === "report" && (
@@ -399,24 +569,27 @@ export default function StudentView({
         <div className="portal-panel">
           <div className="t-row-between">
             <h2 style={{ margin: 0 }}>Fees</h2>
-            {fees.length > 0 && (
+            {feeRows.length > 0 && (
               <span className={`pill ${unpaid.length === 0 ? "pill-green" : "pill-red"}`}>
                 {unpaid.length === 0 ? "All clear" : `PKR ${unpaidTotal.toLocaleString()} due`}
               </span>
             )}
           </div>
-          {fees.length === 0 ? (
+          {feeRows.length === 0 ? (
             <div className="t-empty"><Receipt size={28} />No fee records yet.</div>
           ) : (
             <div style={{ overflowX: "auto", marginTop: 8 }}>
               <table className="data-table">
-                <thead><tr><th>Charge</th><th>Amount</th><th>Status</th></tr></thead>
+                <thead><tr><th>Charge</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th><th>Receipts</th></tr></thead>
                 <tbody>
-                  {fees.map((f) => (
+                  {feeRows.map((f) => (
                     <tr key={f.id}>
-                      <td>{f.charge_name}</td>
+                      <td>{f.charge_name}{f.discount > 0 && <div style={{ fontSize: "0.72rem", color: "var(--muted)" }}>Discount PKR {Number(f.discount).toLocaleString()}</div>}</td>
                       <td>PKR {Number(f.amount).toLocaleString()}</td>
-                      <td><span className={`pill ${f.status === "paid" ? "pill-green" : "pill-red"}`}>{f.status}</span></td>
+                      <td>PKR {Number(f.paid).toLocaleString()}</td>
+                      <td>PKR {Number(f.balance).toLocaleString()}</td>
+                      <td><span className={`pill ${f.balance <= 0 ? "pill-green" : f.paid > 0 ? "pill-amber" : "pill-red"}`}>{f.balance <= 0 ? "paid" : f.paid > 0 ? "part paid" : "unpaid"}</span></td>
+                      <td>{(f.payments || []).map((p: any) => <div key={p.id}><Link href={`/receipt/${p.id}`} target="_blank" style={{ color: "var(--accent-2)", fontSize: "0.8rem" }}>{p.receipt_no}</Link></div>)}</td>
                     </tr>
                   ))}
                 </tbody>

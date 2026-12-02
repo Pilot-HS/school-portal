@@ -129,6 +129,7 @@ export default function StudentsListPage() {
           <Link href="/admin/academic-years" className="btn btn-outline">Manage Academic Years</Link>
           <Link href="/admin/custom-fields" className="btn btn-outline">Manage Extra Fields</Link>
           <Link href="/admin/houses" className="btn btn-outline">Houses</Link>
+          <Link href="/admin/students/qr-codes" className="btn btn-outline">QR Codes</Link>
           <Link href="/admin/students/birthdays" className="btn btn-outline">Birthdays</Link>
           <Link href="/admin/students/promote" className="btn btn-outline">Promote Students</Link>
           <Link href="/admin/students/import" className="btn btn-outline">Import from File</Link>

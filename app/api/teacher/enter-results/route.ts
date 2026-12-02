@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { logAudit } from "@/lib/audit";
 import { supabaseAdmin, requireRole } from "@/lib/roleAuth";
 import { canAccessClass, getAllowedClassIds, noAccessResponse } from "@/lib/teacherAccess";
+import { teacherMayEnterMarks } from "@/lib/examServer";
+
+const STATUSES = ["present", "absent", "medical", "withdrawn"];
 
 export async function POST(request: Request) {
   const auth = await requireRole(request, ["teacher", "admin"]);
@@ -28,9 +31,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This subject isn't scheduled for this exam and class. Check Exam Scheduling first." }, { status: 400 });
   }
 
+  // Once the admin locks or publishes a formal exam, only the admin can still change marks
+  if (auth.role === "teacher" && !teacherMayEnterMarks(exam)) {
+    return NextResponse.json({ error: "The marks of this exam are locked. Ask the admin if something needs to be corrected." }, { status: 403 });
+  }
+
   const totalMarks = examSubject.max_marks;
 
-  const invalidRecord = records.find(
+  // Absent / medical leave / withdrawn students get 0 marks and a flag
+  const normalized = records.map((r: any) => {
+    const st = STATUSES.includes(r.result_status) ? r.result_status : "present";
+    return { ...r, result_status: st, marks_obtained: st === "present" ? r.marks_obtained : 0 };
+  });
+
+  const invalidRecord = normalized.find(
     (r: any) =>
       r.marks_obtained === null ||
       r.marks_obtained === undefined ||
@@ -49,7 +63,7 @@ export async function POST(request: Request) {
   (classStudents || []).forEach((s: any) => {
     nameOf[s.id] = s.full_name;
   });
-  const cleanRecords = records.filter((r: any) => allowed.has(r.student_id));
+  const cleanRecords = normalized.filter((r: any) => allowed.has(r.student_id));
   if (cleanRecords.length === 0) {
     return NextResponse.json({ error: "None of these students belong to the selected class." }, { status: 400 });
   }
@@ -83,23 +97,39 @@ export async function POST(request: Request) {
       term: exam.term || null,
       exam_id,
       subject_id,
+      result_status: r.result_status,
     }));
 
-  const updateResults = await Promise.all(
-    toUpdate.map((r: any) =>
-      supabaseAdmin
-        .from("exam_results")
-        .update({ marks_obtained: Number(r.marks_obtained), total_marks: totalMarks })
-        .eq("id", existingByStudent[r.student_id])
-    )
-  );
-  const updateError = updateResults.find((u) => u.error);
+  // If the exam-system database script has not been run yet, the result_status column is missing:
+  // in that case save the marks without it so teachers can keep working.
+  let withStatus = true;
+  const runUpdates = () =>
+    Promise.all(
+      toUpdate.map((r: any) =>
+        supabaseAdmin
+          .from("exam_results")
+          .update(withStatus ? { marks_obtained: Number(r.marks_obtained), total_marks: totalMarks, result_status: r.result_status } : { marks_obtained: Number(r.marks_obtained), total_marks: totalMarks })
+          .eq("id", existingByStudent[r.student_id])
+      )
+    );
+
+  let updateResults = await runUpdates();
+  let updateError = updateResults.find((u) => u.error);
+  if (updateError?.error && /result_status/.test(updateError.error.message)) {
+    withStatus = false;
+    updateResults = await runUpdates();
+    updateError = updateResults.find((u) => u.error);
+  }
   if (updateError?.error) {
     return NextResponse.json({ error: updateError.error.message }, { status: 400 });
   }
 
   if (toInsert.length > 0) {
-    const { error } = await supabaseAdmin.from("exam_results").insert(toInsert);
+    let { error } = await supabaseAdmin.from("exam_results").insert(withStatus ? toInsert : toInsert.map(({ result_status, ...rest }: any) => rest));
+    if (error && /result_status/.test(error.message)) {
+      withStatus = false;
+      ({ error } = await supabaseAdmin.from("exam_results").insert(toInsert.map(({ result_status, ...rest }: any) => rest)));
+    }
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }

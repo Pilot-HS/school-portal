@@ -17,6 +17,8 @@ export default function TestMarksPage() {
   const [test, setTest] = useState<any>(null);
   const [students, setStudents] = useState<any[]>([]);
   const [marks, setMarks] = useState<Record<string, string>>({});
+  const [statuses, setStatuses] = useState<Record<string, string>>({});
+  const [locked, setLocked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -33,10 +35,14 @@ export default function TestMarksPage() {
     setTest(data.test);
     setStudents(data.students || []);
     const initial: Record<string, string> = {};
+    const initialStatus: Record<string, string> = {};
     (data.students || []).forEach((s: any) => {
       if (s.marks_obtained !== null && s.marks_obtained !== undefined) initial[s.id] = String(s.marks_obtained);
+      if (s.result_status && s.result_status !== "present") initialStatus[s.id] = s.result_status;
     });
     setMarks(initial);
+    setStatuses(initialStatus);
+    setLocked(!!data.locked);
     setLoading(false);
   }
 
@@ -62,12 +68,14 @@ export default function TestMarksPage() {
     const n = Number(v);
     return !Number.isFinite(n) || n < 0 || n > max;
   };
-  const entered = students.filter((s) => marks[s.id] !== undefined && marks[s.id] !== "" && !isInvalid(marks[s.id]));
-  const values = entered.map((s) => Number(marks[s.id]));
+  // Absent / medical leave / withdrawn students are saved with 0 marks and a flag
+  const flagged = (sid: string) => !!statuses[sid] && statuses[sid] !== "present";
+  const entered = students.filter((s) => flagged(s.id) || (marks[s.id] !== undefined && marks[s.id] !== "" && !isInvalid(marks[s.id])));
+  const values = entered.filter((s) => !flagged(s.id)).map((s) => Number(marks[s.id]));
   const average = values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
   const highest = values.length ? Math.max(...values) : null;
   const lowest = values.length ? Math.min(...values) : null;
-  const anyInvalid = students.some((s) => isInvalid(marks[s.id]));
+  const anyInvalid = students.some((s) => !flagged(s.id) && isInvalid(marks[s.id]));
   const hasSavedMarks = students.some((s) => s.marks_obtained !== null && s.marks_obtained !== undefined);
 
   async function save() {
@@ -86,7 +94,7 @@ export default function TestMarksPage() {
         exam_id: test.exam_id,
         class_id: test.class_id,
         subject_id: test.subject_id,
-        records: entered.map((s) => ({ student_id: s.id, marks_obtained: Number(marks[s.id]) })),
+        records: entered.map((s) => ({ student_id: s.id, marks_obtained: flagged(s.id) ? 0 : Number(marks[s.id]), result_status: statuses[s.id] || "present" })),
       },
     });
     if (!ok) {
@@ -94,7 +102,7 @@ export default function TestMarksPage() {
     } else {
       setMessage({ type: "success", text: `Marks saved for ${data.count} students.` });
       // refresh so the "saved" state is up to date
-      setStudents((prev) => prev.map((s) => (marks[s.id] !== undefined && marks[s.id] !== "" ? { ...s, marks_obtained: Number(marks[s.id]) } : s)));
+      setStudents((prev) => prev.map((s) => (flagged(s.id) ? { ...s, marks_obtained: 0 } : marks[s.id] !== undefined && marks[s.id] !== "" ? { ...s, marks_obtained: Number(marks[s.id]) } : s)));
     }
     setSaving(false);
   }
@@ -131,6 +139,10 @@ export default function TestMarksPage() {
         <div className="t-stat"><div><div className="t-stat-num">{fmt(lowest)}</div><div className="t-stat-label">Lowest</div></div></div>
       </div>
 
+      {locked && (
+        <div className="t-error" role="alert"><span>The marks of this exam are locked by the admin. You can look at them but not change them.</span></div>
+      )}
+
       <div className="portal-panel">
         <h2>Marks</h2>
         {students.length === 0 ? (
@@ -144,6 +156,18 @@ export default function TestMarksPage() {
               <div className="att-row" key={s.id}>
                 <div className="att-roll">{s.roll_no}</div>
                 <div className="att-name">{s.full_name}</div>
+                <select
+                  aria-label={`Status of ${s.full_name}`}
+                  value={statuses[s.id] || "present"}
+                  disabled={locked}
+                  onChange={(e) => setStatuses((p) => ({ ...p, [s.id]: e.target.value }))}
+                  style={{ width: "auto", padding: "4px 6px", fontSize: "0.8rem" }}
+                >
+                  <option value="present">Present</option>
+                  <option value="absent">Absent</option>
+                  <option value="medical">Medical leave</option>
+                  <option value="withdrawn">Withdrawn</option>
+                </select>
                 <div className="mark-box">
                   <input
                     type="number"
@@ -153,11 +177,12 @@ export default function TestMarksPage() {
                     step="any"
                     aria-label={`Marks for ${s.full_name}`}
                     className={bad ? "bad" : ""}
-                    value={v}
+                    value={flagged(s.id) ? "" : v}
+                    disabled={locked || flagged(s.id)}
                     placeholder="—"
                     onChange={(e) => setMarks((p) => ({ ...p, [s.id]: e.target.value }))}
                   />
-                  <span className="mark-pct">{bad ? `max ${max}` : pct !== null ? `${pct}%` : `/ ${max}`}</span>
+                  <span className="mark-pct">{flagged(s.id) ? "0" : bad ? `max ${max}` : pct !== null ? `${pct}%` : `/ ${max}`}</span>
                 </div>
               </div>
             );
@@ -170,7 +195,7 @@ export default function TestMarksPage() {
         <button className="btn btn-outline" onClick={removeTest} disabled={deleting || hasSavedMarks} title={hasSavedMarks ? "Tests with saved marks can't be deleted here" : "Delete this test"}>
           <Trash2 size={15} /> Delete
         </button>
-        <button className="btn btn-primary" onClick={save} disabled={saving || students.length === 0}>
+        <button className="btn btn-primary" onClick={save} disabled={saving || students.length === 0 || locked}>
           {saving ? "Saving…" : "Save Marks"}
         </button>
       </div>

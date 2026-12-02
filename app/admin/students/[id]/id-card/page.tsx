@@ -5,6 +5,8 @@ import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import AdminLayout from "@/components/AdminLayout";
+import QrCode from "@/components/QrCode";
+import { studentQrUrl } from "@/lib/qr";
 
 export default function StudentIdCardPage() {
   const router = useRouter();
@@ -94,6 +96,12 @@ export default function StudentIdCardPage() {
             <div><strong>DOB:</strong> {student.date_of_birth || "\u2014"}</div>
           </div>
         </div>
+        {student.qr_token && (
+          <div style={{ background: "#fff", padding: "0 16px 12px", display: "flex", alignItems: "center", gap: "12px", fontFamily: "-apple-system, sans-serif", fontSize: "0.7rem", color: "#44524a" }}>
+            <QrCode value={studentQrUrl(typeof window !== "undefined" ? window.location.origin : "", student.qr_token)} size={74} />
+            <div>Scan this code to open the student&apos;s record (login required).</div>
+          </div>
+        )}
         <div style={{ background: "#f6edd9", padding: "8px 16px", fontSize: "0.7rem", textAlign: "center", color: "#a97c22", fontFamily: "-apple-system, sans-serif" }}>
           This card is the property of GBHS Pilot Dadu
         </div>
