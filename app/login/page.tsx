@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveLoginInput } from "@/lib/loginId";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -46,7 +47,7 @@ export default function LoginPage() {
 
     try {
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: resolveLoginInput(email),
         password,
       });
 
@@ -108,13 +109,13 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit}>
             <div className="form-field">
-              <label htmlFor="email">Email</label>
+              <label htmlFor="email">Email, or GR number for students</label>
               <input
                 id="email"
-                type="email"
+                type="text"
                 required
-                autoComplete="email"
-                placeholder="you@example.com"
+                autoComplete="username"
+                placeholder="GR number (students) or email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />

@@ -4,6 +4,7 @@ import { randomInt } from "crypto";
 import { requireAdmin } from "@/lib/adminAuth";
 import { supabaseAdmin } from "@/lib/admissionShared";
 import { fetchAllRows } from "@/lib/fetchAll";
+import { grLoginEmail } from "@/lib/loginId";
 
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"; // no look-alike letters (l, i, o, 0, 1)
 const MAX_PER_CALL = 60;
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
       const rows = await fetchAllRows((from, to) => {
         let q = supabaseAdmin
           .from("students")
-          .select("id, full_name, roll_no, class_id, is_active, classes(name)")
+          .select("id, full_name, roll_no, gr_number, class_id, is_active, classes(name)")
           .is(column, null)
           .range(from, to);
         if (classId) q = q.eq("class_id", classId);
@@ -66,7 +67,8 @@ export async function POST(request: Request) {
             label: cls ? `Class ${cls}` : "No class",
             roll: String(s.roll_no ?? ""),
             fullName: kind === "parent" ? `Parent of ${s.full_name}` : s.full_name,
-            email: `${stem}@${kind === "student" ? "student" : "parent"}.gbhspilotdadu.local`,
+            // the GR number is the login ID; students without one keep the class-and-roll ID
+            email: slug(String(s.gr_number || "")) ? grLoginEmail(String(s.gr_number), kind === "student" ? "student" : "parent") : `${stem}@${kind === "student" ? "student" : "parent"}.gbhspilotdadu.local`,
           };
         });
     }
