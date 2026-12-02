@@ -14,6 +14,7 @@ import {
   ListChecks,
   Award,
   ScanLine,
+  Ticket,
   MoreHorizontal,
   X,
 } from "lucide-react";
@@ -50,6 +51,7 @@ const TABS = [
   { href: "/teacher/mcq", label: "MCQ & OMR", icon: ListChecks },
   { href: "/teacher/report-cards", label: "Report Cards", icon: Award },
   { href: "/teacher/exam-hall", label: "Exam Hall", icon: ScanLine },
+  { href: "/teacher/slips", label: "Exam Slips", icon: Ticket },
   { href: "/teacher/leave", label: "Leave", icon: CalendarOff },
   { href: "/teacher/profile", label: "Profile", icon: UserCircle },
 ];

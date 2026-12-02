@@ -69,3 +69,13 @@ export const RESULT_STATUS_SHORT: Record<string, string> = {
   medical: "MEDICAL",
   withdrawn: "W/D",
 };
+
+// A Pakistani phone number as WhatsApp wants it: digits only, with 92 in front. "0300-1234567" -> "923001234567"
+export function waNumber(phone?: string | null): string {
+  const d = String(phone || "").replace(/\D/g, "");
+  if (!d) return "";
+  if (d.startsWith("92")) return d;
+  if (d.startsWith("0")) return `92${d.slice(1)}`;
+  if (d.length === 10) return `92${d}`;
+  return d;
+}

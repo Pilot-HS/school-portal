@@ -138,3 +138,6 @@ begin
     insert into public.portal_settings (key, value) values ('pass_percentage', '33') on conflict (key) do nothing;
   end if;
 end $$;
+
+-- 12. Parent's WhatsApp number (used for fee reminders)
+alter table public.students add column if not exists parent_phone text;

@@ -42,7 +42,7 @@ export default function ScanPage() {
         <div className="portal-panel">
           <p style={{ margin: "0 0 6px" }}>This is a genuine student QR code of <strong>{data.school}</strong>.</p>
           <p className="form-note" style={{ margin: "0 0 12px" }}>Teachers, the admin, and the student or parent can log in to see more. Nobody else can see any details.</p>
-          <Link href="/login" className="btn btn-primary"><LogIn size={15} /> Log in</Link>
+          <Link href={`/login?next=${encodeURIComponent(`/s/${token}`)}`} className="btn btn-primary"><LogIn size={15} /> Log in</Link>
         </div>
       </div>
     );

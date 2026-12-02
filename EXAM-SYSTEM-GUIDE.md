@@ -44,3 +44,11 @@ The QR holds only a random code in a web address, never marks or personal data.
 Exams created in **Exam Schedule** start as "Marks open". Teachers enter marks, you press **Lock**, check, then **Publish**.
 Students and parents see results only after publishing (also enforced in the database).
 Teacher class tests and exams that existed before this update stay visible as before.
+
+## Added later
+- Student photo on the exam slip.
+- Teachers print slips for their own classes: Teacher > Exam Slips.
+- WhatsApp fee reminders: Exam Fees > WhatsApp button on each row (save the parent's number under Manage).
+- QR scan while logged out: the Log in button returns to the same student after login.
+- GR-number logins: students type just their GR number; parents type p + GR number (for example p1234).
+- Re-run `database/exam-system-setup.sql` once more (it only adds the parent phone column).

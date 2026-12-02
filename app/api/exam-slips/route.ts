@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const { data: exam } = await supabaseAdmin.from("exams").select("*").eq("id", examId).maybeSingle();
   if (!exam) return NextResponse.json({ error: "Exam not found." }, { status: 404 });
 
-  const select = "id, full_name, roll_no, gr_number, house, class_id, qr_token, is_active, profile_id, parent_profile_id, classes(name, grade, section)";
+  const select = "id, full_name, roll_no, gr_number, house, class_id, qr_token, photo_path, is_active, profile_id, parent_profile_id, classes(name, grade, section)";
   let students: any[] = [];
   if (studentId) {
     const { data } = await supabaseAdmin.from("students").select(select).eq("id", studentId).maybeSingle();
@@ -34,6 +34,20 @@ export async function GET(request: Request) {
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     students = (data || []).filter((s: any) => s.is_active !== false);
     students.sort((a, b) => String(a.roll_no).localeCompare(String(b.roll_no), undefined, { numeric: true }));
+  }
+
+  // Student photos (private storage), shown on the slip
+  const photoBy: Record<string, string> = {};
+  try {
+    const withPhoto = students.filter((s) => s.photo_path);
+    if (withPhoto.length) {
+      const { data: signed } = await supabaseAdmin.storage.from("admission-documents").createSignedUrls(withPhoto.map((s) => s.photo_path), 3600);
+      (signed || []).forEach((x: any, i: number) => {
+        if (x?.signedUrl) photoBy[withPhoto[i].id] = x.signedUrl;
+      });
+    }
+  } catch {
+    /* slips still work without photos */
   }
 
   const classIds = Array.from(new Set(students.map((s) => String(s.class_id)).filter(Boolean)));
@@ -79,6 +93,7 @@ export async function GET(request: Request) {
       class_id: s.class_id,
       class_label: classLabelOf(s.classes),
       qr_token: s.qr_token || null,
+      photo_url: photoBy[s.id] || "",
     },
     papers: papersBy[String(s.class_id)] || [],
     seat: seatBy[s.id] || null,

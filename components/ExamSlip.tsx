@@ -4,7 +4,7 @@ import { studentQrUrl } from "@/lib/qr";
 
 export type SlipPaper = { id: string; subject: string; exam_date: string | null; day: string; start_time: string | null; end_time: string | null; room: string };
 export type Slip = {
-  student: { id: string; full_name: string; roll_no: string; gr_number?: string | null; house?: string | null; class_label: string; qr_token: string | null };
+  student: { id: string; full_name: string; roll_no: string; gr_number?: string | null; house?: string | null; class_label: string; qr_token: string | null; photo_url?: string };
   papers: SlipPaper[];
   seat: { room: string; seat_no: number } | null;
   blocked?: boolean;
@@ -42,6 +42,9 @@ export default function ExamSlip({
       </div>
 
       <div className="es-info">
+        <div className="es-photo">
+          {s.photo_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={s.photo_url} alt={s.full_name} /> : <span>Photo</span>}
+        </div>
         <div className="es-fields">
           <div><span>Name</span><strong>{s.full_name}</strong></div>
           <div><span>Class</span><strong>{s.class_label || "—"}</strong></div>

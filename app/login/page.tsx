@@ -71,6 +71,12 @@ export default function LoginPage() {
         return;
       }
 
+      // after scanning a QR while logged out, go back to that page
+      const next = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null;
+      if (next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login")) {
+        router.push(next);
+        return;
+      }
       router.push(`/${profile.role}`);
     } catch (err) {
       setError(friendlyLoginError(err));

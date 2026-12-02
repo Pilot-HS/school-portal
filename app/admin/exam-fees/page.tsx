@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { fetchClasses } from "@/lib/classes";
 import { teacherApi } from "@/lib/teacherApi";
 import { useAdmin } from "@/lib/useAdmin";
-import { fmtDate } from "@/lib/examHelpers";
+import { fmtDate, waNumber } from "@/lib/examHelpers";
 
 const money = (n: number) => `PKR ${Math.round(n).toLocaleString()}`;
 const classText = (c: any) => c?.name || [c?.grade, c?.section].filter(Boolean).join("-");
@@ -34,6 +34,7 @@ export default function ExamFeesPage() {
   const [payNote, setPayNote] = useState("");
   const [discAmount, setDiscAmount] = useState("");
   const [discReason, setDiscReason] = useState("");
+  const [phoneEdit, setPhoneEdit] = useState("");
 
   useEffect(() => {
     if (authLoading) return;
@@ -86,6 +87,19 @@ export default function ExamFeesPage() {
     setMsg({ type: "success", text: "Discount saved." });
     setOpenId(""); setDiscAmount(""); setDiscReason("");
     await load();
+  }
+
+  function reminderLink(r: any) {
+    const text = `Assalam o Alaikum. Reminder from Government Boys High School, Pilot, Dadu: ${r.name} (Class ${r.class_label}, Roll ${r.roll_no}) still has PKR ${Math.round(r.balance).toLocaleString()} left to pay for the ${data?.exam?.name || "exam"} fee. Please pay at the school office. JazakAllah.`;
+    const num = waNumber(r.phone);
+    return `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+  }
+
+  async function savePhone(r: any) {
+    setMsg(null);
+    const { ok, data: d } = await teacherApi("/api/admin/set-parent-phone", { body: { student_id: r.student_id, phone: phoneEdit } });
+    setMsg(ok ? { type: "success", text: "Number saved." } : { type: "error", text: d.error || "Could not save the number." });
+    if (ok) await load();
   }
 
   const rows: any[] = useMemo(() => (data?.rows || []).filter((r: any) => status === "all" || (status === "owing" ? r.balance > 0 : r.status === status)), [data, status]);
@@ -180,7 +194,8 @@ export default function ExamFeesPage() {
                         <td><strong>{money(r.balance)}</strong></td>
                         <td>{r.status === "paid" ? <span className="pill pill-green">Paid</span> : r.status === "partial" ? <span className="pill pill-amber">Part paid</span> : <span className="pill pill-red">Unpaid</span>}</td>
                         <td className="no-print" style={{ whiteSpace: "nowrap" }}>
-                          <button className="btn btn-outline" style={small} onClick={() => { setOpenId(openId === r.fee_id ? "" : r.fee_id); setPayAmount(String(r.balance || "")); setDiscAmount(String(r.discount || "")); setDiscReason(r.discount_reason || ""); }}>Manage</button>
+                          <button className="btn btn-outline" style={small} onClick={() => { setOpenId(openId === r.fee_id ? "" : r.fee_id); setPayAmount(String(r.balance || "")); setDiscAmount(String(r.discount || "")); setDiscReason(r.discount_reason || ""); setPhoneEdit(r.phone || ""); }}>Manage</button>{" "}
+                          {r.balance > 0 && <a className="btn btn-outline" style={small} href={reminderLink(r)} target="_blank" rel="noopener noreferrer" title={r.phone ? "Send a reminder on WhatsApp" : "No number saved: WhatsApp will ask you to choose a contact"}>WhatsApp</a>}
                         </td>
                       </tr>
                       {openId === r.fee_id && (
@@ -213,6 +228,13 @@ export default function ExamFeesPage() {
                                   <button className="btn btn-outline" onClick={() => discount(r.fee_id)}>Save discount</button>
                                   <button className="btn btn-outline" onClick={() => setDiscAmount(String(r.amount))}>Waive fully</button>
                                 </div>
+                              </div>
+                            </div>
+                            <div style={{ marginTop: 8, maxWidth: 360 }}>
+                              <strong>Parent&apos;s WhatsApp number</strong>
+                              <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+                                <input value={phoneEdit} onChange={(e) => setPhoneEdit(e.target.value)} placeholder="0300 1234567" inputMode="tel" />
+                                <button className="btn btn-outline" onClick={() => savePhone(r)}>Save</button>
                               </div>
                             </div>
                           </td>

@@ -40,6 +40,19 @@ export async function GET(request: Request) {
   const payBy: Record<string, any[]> = {};
   payments.forEach((pm) => (payBy[String(pm.fee_id)] = payBy[String(pm.fee_id)] || []).push(pm));
 
+  // parent phone numbers (column exists only after the latest setup script, so ask for it separately)
+  const phoneBy: Record<string, string> = {};
+  try {
+    const sids = Array.from(new Set(fees.map((f) => f.student_id)));
+    for (let i = 0; i < sids.length; i += 200) {
+      const { data: ph, error: phErr } = await supabaseAdmin.from("students").select("id, parent_phone").in("id", sids.slice(i, i + 200));
+      if (phErr) break;
+      (ph || []).forEach((x: any) => x.parent_phone && (phoneBy[x.id] = x.parent_phone));
+    }
+  } catch {
+    /* ignore */
+  }
+
   let expected = 0, collected = 0, outstanding = 0;
   const rows = fees.map((f) => {
     const pays = payBy[String(f.id)] || [];
@@ -55,6 +68,7 @@ export async function GET(request: Request) {
     return {
       fee_id: f.id,
       student_id: f.student_id,
+      phone: phoneBy[f.student_id] || "",
       name: f.students?.full_name || "",
       roll_no: f.students?.roll_no || "",
       class_id: f.students?.class_id || null,
