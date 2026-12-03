@@ -18,3 +18,11 @@ export function resolveLoginInput(input: string): string {
   const slug = loginSlug(t);
   return slug ? grLoginEmail(slug, "student") : t;
 }
+
+// What to tell a student/parent to type on the login page.
+// A plain number can be typed as is; anything else (letters in the GR number) gets the full email.
+export function shortLoginId(gr: string | null | undefined, kind: "student" | "parent"): string | null {
+  const slug = loginSlug(gr || "");
+  if (!slug || !/^\d+$/.test(slug)) return null;
+  return kind === "parent" ? `p${slug}` : slug;
+}

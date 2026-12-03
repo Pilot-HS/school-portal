@@ -103,6 +103,7 @@ export default function ExamsSchedulePage() {
                 <option value="">Select&hellip;</option>
                 {academicYears.map((y) => <option key={y.id} value={y.id}>{y.label}{y.is_current ? " (Current)" : ""}</option>)}
               </select>
+              {academicYears.length === 0 && <p className="form-note" style={{ marginBottom: 0 }}>None yet. <Link href="/admin/academic-years" style={{ color: "var(--accent-2)" }}>Add an academic year</Link>.</p>}
             </div>
             <div className="form-field">
               <label htmlFor="start_date">Exam starts</label>

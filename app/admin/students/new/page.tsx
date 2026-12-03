@@ -19,6 +19,7 @@ export default function NewStudentPage() {
   const [customFields, setCustomFields] = useState<any[]>([]);
   const [defaultAcademicYearId, setDefaultAcademicYearId] = useState("");
 
+  const [createdLogins, setCreatedLogins] = useState<{ name: string; logins: any[] } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -77,6 +78,7 @@ export default function NewStudentPage() {
     e.preventDefault();
     setSubmitting(true);
     setMessage(null);
+    setCreatedLogins(null);
 
     const form = e.currentTarget;
     const formData = new FormData(form);
@@ -95,7 +97,9 @@ export default function NewStudentPage() {
     if (!res.ok) {
       setMessage({ type: "error", text: result.error || "Something went wrong." });
     } else {
-      setMessage({ type: "success", text: `${studentName} added.` });
+      const errs: string[] = result.login_errors || [];
+      setMessage(errs.length ? { type: "error", text: `${studentName} was added, but: ${errs.join(" ")}` } : { type: "success", text: `${studentName} added.` });
+      if ((result.logins || []).length) setCreatedLogins({ name: studentName, logins: result.logins });
       form.reset();
       await loadDropdownData();
     }
@@ -106,7 +110,7 @@ export default function NewStudentPage() {
 
   return (
     <AdminLayout active="students" fullName={fullName}>
-      <h1 style={{ fontSize: "1.4rem", marginTop: "10px" }}>Add a Student</h1>
+      <h1 className="no-print" style={{ fontSize: "1.4rem", marginTop: "10px" }}>Add a Student</h1>
 
       {classes.length === 0 && (
         <div className="portal-panel" style={{ borderColor: "#c9992e" }}>
@@ -116,7 +120,7 @@ export default function NewStudentPage() {
         </div>
       )}
 
-      <div className="portal-panel" style={{ maxWidth: "480px" }}>
+      <div className="portal-panel no-print" style={{ maxWidth: "480px" }}>
         <form onSubmit={handleSubmit}>
           <div className="form-field">
             <label htmlFor="full_name">Student's full name</label>
@@ -165,6 +169,11 @@ export default function NewStudentPage() {
                 <option key={y.id} value={y.id}>{y.label}{y.is_current ? " (Current)" : ""}</option>
               ))}
             </select>
+            {academicYears.length === 0 && (
+              <p className="form-note" style={{ marginBottom: 0 }}>
+                No academic year exists yet. This field is optional, but you can <Link href="/admin/academic-years" style={{ color: "var(--accent-2)", fontWeight: 600 }}>add an academic year</Link> (for example 2026-27) and mark it as current.
+              </p>
+            )}
           </div>
           <div className="form-field">
             <label htmlFor="profile_id">Link to a student login (optional)</label>
@@ -184,6 +193,16 @@ export default function NewStudentPage() {
               ))}
             </select>
           </div>
+          <div className="form-field">
+            <label>Or make new logins now</label>
+            <label className="rc-chip" style={{ marginBottom: 6 }}>
+              <input type="checkbox" name="create_student_login" value="1" /> Create a student login
+            </label>
+            <label className="rc-chip">
+              <input type="checkbox" name="create_parent_login" value="1" /> Create a parent login
+            </label>
+            <p className="form-note" style={{ marginBottom: 0 }}>The login ID comes from the GR number (add the GR number above). The password is shown once after saving, so write it down or print it.</p>
+          </div>
           <CustomFieldInputs definitions={customFields} section="Student Information" />
           <button type="submit" className="btn btn-primary" disabled={submitting || classes.length === 0}>
             {submitting ? "Adding…" : "Add Student"}
@@ -192,8 +211,24 @@ export default function NewStudentPage() {
         </form>
       </div>
 
+      {createdLogins && (
+        <div className="portal-panel" style={{ maxWidth: "480px", borderColor: "#1f5a41" }}>
+          <h2>Logins for {createdLogins.name}</h2>
+          <p className="form-note" style={{ marginTop: 0 }}>The password is shown only now. Write it down or print this box and give it to the family.</p>
+          {createdLogins.logins.map((l) => (
+            <div key={l.role} style={{ marginBottom: 10 }}>
+              <strong>{l.role === "student" ? "Student" : "Parent"}</strong>
+              <div>Login ID: <code>{l.login_id}</code></div>
+              <div>Password: <code>{l.password}</code></div>
+            </div>
+          ))}
+          <p className="form-note" style={{ marginBottom: 10 }}>Sign in at the portal login page. Students type their GR number and parents type p + GR number (shown above as the Login ID).</p>
+          <button type="button" className="btn btn-outline" onClick={() => window.print()}>Print</button>
+        </div>
+      )}
+
       <p style={{ fontSize: "0.82rem", color: "var(--muted)", maxWidth: "480px" }}>
-        Tip: create the student's (and parent's) login first from <Link href="/admin/create-user" style={{ color: "var(--accent-2)" }}>Create New Account</Link>, then come back here to link them.
+        Already made the login? Choose it in the lists above to link it. To make many logins at once, use <Link href="/admin/bulk-logins" style={{ color: "var(--accent-2)" }}>Bulk Logins</Link>, or <Link href="/admin/create-user" style={{ color: "var(--accent-2)" }}>Create New Account</Link> for one.
       </p>
     </AdminLayout>
   );
