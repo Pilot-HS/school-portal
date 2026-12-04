@@ -2,38 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/adminAuth";
 import { supabaseAdmin, uploadIfPresent } from "@/lib/admissionShared";
 import { saveCustomFieldValues } from "@/lib/customFields";
-import { randomInt } from "crypto";
-import { grLoginEmail, loginSlug, shortLoginId } from "@/lib/loginId";
-
-const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"; // no look-alike letters
-const makePassword = () => Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
-
-// Creates a login (account + profile) for a student or parent and links it to the student.
-async function createLogin(kind: "student" | "parent", student: any, className: string) {
-  const stem = `${loginSlug(className) || "class"}-${loginSlug(String(student.roll_no)) || String(student.id).slice(0, 4)}`;
-  const email = loginSlug(student.gr_number || "") ? grLoginEmail(student.gr_number, kind) : `${stem}@${kind}.gbhspilotdadu.local`;
-  const password = makePassword();
-  const { data: userData, error: userError } = await supabaseAdmin.auth.admin.createUser({ email, password, email_confirm: true });
-  if (userError || !userData.user) {
-    const exists = /already|registered|exists/i.test(userError?.message || "");
-    return { error: exists ? `A login with the ID ${email} already exists. You can link it from the Students page.` : userError?.message || "Could not create the login." };
-  }
-  const { error: profileError } = await supabaseAdmin.from("profiles").insert({
-    id: userData.user.id,
-    full_name: kind === "parent" ? `Parent of ${student.full_name}` : student.full_name,
-    role: kind,
-  });
-  if (profileError) {
-    await supabaseAdmin.auth.admin.deleteUser(userData.user.id);
-    return { error: profileError.message };
-  }
-  const { error: linkError } = await supabaseAdmin
-    .from("students")
-    .update(kind === "student" ? { profile_id: userData.user.id } : { parent_profile_id: userData.user.id })
-    .eq("id", student.id);
-  if (linkError) return { error: linkError.message };
-  return { role: kind, email, login_id: shortLoginId(student.gr_number, kind) || email, password };
-}
+import { createPortalLogin } from "@/lib/portalLogins";
 
 export async function POST(request: Request) {
   const auth = await requireAdmin(request);
@@ -122,7 +91,7 @@ export async function POST(request: Request) {
     const className = cls?.name || "";
     for (const kind of ["student", "parent"] as const) {
       if ((kind === "student" && !wantStudent) || (kind === "parent" && !wantParent)) continue;
-      const r: any = await createLogin(kind, data, className);
+      const r: any = await createPortalLogin(kind, data, className);
       if (r.error) loginErrors.push(`${kind === "student" ? "Student" : "Parent"} login: ${r.error}`);
       else logins.push(r);
     }

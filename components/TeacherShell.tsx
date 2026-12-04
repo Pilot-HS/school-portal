@@ -52,6 +52,7 @@ const TABS = [
   { href: "/teacher/report-cards", label: "Report Cards", icon: Award },
   { href: "/teacher/exam-hall", label: "Exam Hall", icon: ScanLine },
   { href: "/teacher/slips", label: "Exam Slips", icon: Ticket },
+  { href: "/teacher/marks-sheet", label: "Marks Sheets", icon: FileText },
   { href: "/teacher/leave", label: "Leave", icon: CalendarOff },
   { href: "/teacher/profile", label: "Profile", icon: UserCircle },
 ];

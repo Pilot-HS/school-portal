@@ -4,7 +4,7 @@ import { randomInt } from "crypto";
 import { requireAdmin } from "@/lib/adminAuth";
 import { supabaseAdmin } from "@/lib/admissionShared";
 import { fetchAllRows } from "@/lib/fetchAll";
-import { grLoginEmail } from "@/lib/loginId";
+import { grLoginEmail, shortLoginId } from "@/lib/loginId";
 
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"; // no look-alike letters (l, i, o, 0, 1)
 const MAX_PER_CALL = 60;
@@ -12,7 +12,7 @@ const MAX_PER_CALL = 60;
 const password = () => Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
 const slug = (s: string) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-type Candidate = { id: string; name: string; label: string; roll: string; email: string; fullName: string };
+type Candidate = { id: string; name: string; label: string; roll: string; email: string; fullName: string; gr?: string };
 
 export async function POST(request: Request) {
   const auth = await requireAdmin(request);
@@ -22,6 +22,8 @@ export async function POST(request: Request) {
   const kind: string = body.kind;
   const classId: string | null = body.class_id ? String(body.class_id) : null;
   const dryRun = body.dry_run === true;
+  // optional: only these students (used right after an import)
+  const onlyIds: string[] | null = Array.isArray(body.student_ids) && body.student_ids.length ? body.student_ids.map(String).slice(0, 100) : null;
   if (!["student", "parent", "teacher"].includes(kind)) {
     return NextResponse.json({ error: "Choose student, parent or teacher logins." }, { status: 400 });
   }
@@ -54,6 +56,7 @@ export async function POST(request: Request) {
           .is(column, null)
           .range(from, to);
         if (classId) q = q.eq("class_id", classId);
+        if (onlyIds) q = q.in("id", onlyIds);
         return q;
       });
       candidates = rows
@@ -66,6 +69,7 @@ export async function POST(request: Request) {
             name: s.full_name,
             label: cls ? `Class ${cls}` : "No class",
             roll: String(s.roll_no ?? ""),
+            gr: String(s.gr_number || ""),
             fullName: kind === "parent" ? `Parent of ${s.full_name}` : s.full_name,
             // the GR number is the login ID; students without one keep the class-and-roll ID
             email: slug(String(s.gr_number || "")) ? grLoginEmail(String(s.gr_number), kind === "student" ? "student" : "parent") : `${stem}@${kind === "student" ? "student" : "parent"}.gbhspilotdadu.local`,
@@ -118,7 +122,7 @@ export async function POST(request: Request) {
       failed.push({ name: c.name, label: c.label, error: link.error.message });
       return;
     }
-    created.push({ name: c.fullName, student: c.name, label: c.label, roll: c.roll, role: kind, email: c.email, password: pw });
+    created.push({ name: c.fullName, student: c.name, label: c.label, roll: c.roll, role: kind, email: c.email, login_id: (kind !== "teacher" && shortLoginId(c.gr, kind as "student" | "parent")) || c.email, password: pw });
   };
 
   for (let i = 0; i < batch.length; i += 8) {

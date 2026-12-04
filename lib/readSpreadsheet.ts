@@ -230,6 +230,7 @@ export type StudentImportRecord = {
   date_of_birth: string;
   house: string;
   academic_year: string;
+  parent_phone: string;
 };
 
 const ALIASES: Record<keyof Omit<StudentImportRecord, "row">, string[]> = {
@@ -240,6 +241,7 @@ const ALIASES: Record<keyof Omit<StudentImportRecord, "row">, string[]> = {
   date_of_birth: ["dateofbirth", "dob", "birthdate", "birthday"],
   house: ["house"],
   academic_year: ["academicyear", "year", "session"],
+  parent_phone: ["parentphone", "phone", "parentmobile", "mobile", "mobilenumber", "contactnumber", "contact", "whatsapp", "whatsappnumber", "parentcontact", "fathermobile", "fatherphone", "guardianphone"],
 };
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -285,6 +287,7 @@ export function toStudentRecords(rows: SheetRow[]): { records: StudentImportReco
     date_of_birth: get(r.cells, "date_of_birth"),
     house: get(r.cells, "house"),
     academic_year: get(r.cells, "academic_year"),
+    parent_phone: get(r.cells, "parent_phone"),
   }));
   return { records, missing: [] };
 }

@@ -16,6 +16,7 @@ type InputRow = {
   date_of_birth?: string;
   house?: string;
   academic_year?: string;
+  parent_phone?: string;
 };
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -72,8 +73,9 @@ export async function POST(request: Request) {
       date_of_birth: text(r.date_of_birth),
       house: text(r.house),
       academic_year: text(r.academic_year),
+      parent_phone: text(r.parent_phone),
     }))
-    .filter((r) => r.full_name || r.roll_no || r.class_name || r.gr_number || r.date_of_birth || r.house || r.academic_year);
+    .filter((r) => r.full_name || r.roll_no || r.class_name || r.gr_number || r.date_of_birth || r.house || r.academic_year || r.parent_phone);
 
   if (rows.length === 0) {
     return NextResponse.json({ error: "The file has no student rows." }, { status: 400 });
@@ -137,6 +139,8 @@ export async function POST(request: Request) {
 
     if (r.gr_number && takenGr.has(r.gr_number.toLowerCase())) return fail(`GR number ${r.gr_number} is already assigned to another student.`);
 
+    if (r.parent_phone && !/^[0-9+\-\s()]{7,20}$/.test(r.parent_phone)) return fail(`Parent phone "${r.parent_phone}" is not a valid number.`);
+
     const dob = parseDob(r.date_of_birth);
     if ("error" in dob) return fail(dob.error);
 
@@ -168,6 +172,7 @@ export async function POST(request: Request) {
         gr_number: r.gr_number || null,
         date_of_birth: dob.value,
         house,
+        parent_phone: r.parent_phone || null,
       },
     });
   });
@@ -183,12 +188,20 @@ export async function POST(request: Request) {
 
   // ---- Save the good rows ----
   let imported = 0;
+  const importedIds: string[] = [];
   for (let i = 0; i < toInsert.length; i += 100) {
     const chunk = toInsert.slice(i, i + 100);
-    const { data, error } = await supabaseAdmin
+    let { data, error } = await supabaseAdmin
       .from("students")
       .insert(chunk.map((c) => c.record))
       .select("id");
+    // before the latest database setup script the parent_phone column does not exist: save without it
+    if (error && /parent_phone/.test(error.message)) {
+      ({ data, error } = await supabaseAdmin
+        .from("students")
+        .insert(chunk.map((c) => { const { parent_phone, ...rest } = c.record; return rest; }))
+        .select("id"));
+    }
 
     if (error || !data) {
       chunk.forEach((c) => {
@@ -197,6 +210,7 @@ export async function POST(request: Request) {
       continue;
     }
     imported += data.length;
+    data.forEach((d: any) => importedIds.push(d.id));
     await supabaseAdmin.from("student_history").insert(
       data.map((d: any) => ({ student_id: d.id, event_type: "created", details: "Added by spreadsheet import" }))
     );
@@ -208,5 +222,6 @@ export async function POST(request: Request) {
     dry_run: false,
     summary: { total: results.length, ok: okCount, errors: results.filter((r) => r.status === "error").length, imported },
     results,
+    imported_ids: importedIds,
   });
 }

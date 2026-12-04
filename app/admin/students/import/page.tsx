@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Download, Upload, FileSpreadsheet, CheckCircle2, ArrowLeft } from "lucide-react";
+import { Download, Upload, FileSpreadsheet, CheckCircle2, ArrowLeft, KeyRound, Printer } from "lucide-react";
+import { teacherApi } from "@/lib/teacherApi";
 import { supabase } from "@/lib/supabaseClient";
 import AdminLayout from "@/components/AdminLayout";
 import { readSpreadsheet, toStudentRecords, StudentImportRecord } from "@/lib/readSpreadsheet";
@@ -25,6 +26,55 @@ export default function ImportStudentsPage() {
   const [importing, setImporting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+
+  // logins for the students that were just imported
+  const [importedIds, setImportedIds] = useState<string[]>([]);
+  const [wantStudent, setWantStudent] = useState(true);
+  const [wantParent, setWantParent] = useState(false);
+  const [makingLogins, setMakingLogins] = useState(false);
+  const [loginRows, setLoginRows] = useState<any[]>([]);
+  const [loginFailed, setLoginFailed] = useState<{ name: string; label: string; error: string }[]>([]);
+  const [loginError, setLoginError] = useState("");
+  const [origin, setOrigin] = useState("");
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  async function makeLogins() {
+    const kinds = [wantStudent && "student", wantParent && "parent"].filter(Boolean) as string[];
+    if (kinds.length === 0 || importedIds.length === 0) return;
+    setMakingLogins(true);
+    setLoginError("");
+    setLoginRows([]);
+    setLoginFailed([]);
+    const rows: any[] = [];
+    const bad: any[] = [];
+    for (const kind of kinds) {
+      for (let i = 0; i < importedIds.length; i += 50) {
+        const { ok, data } = await teacherApi("/api/admin/bulk-logins", { body: { kind, student_ids: importedIds.slice(i, i + 50) } });
+        if (!ok) {
+          setLoginError(data.error || "Something went wrong. The logins made so far are listed below.");
+          break;
+        }
+        rows.push(...data.created);
+        bad.push(...data.failed);
+        setLoginRows([...rows]);
+        setLoginFailed([...bad]);
+      }
+    }
+    setMakingLogins(false);
+  }
+
+  function downloadLoginCsv() {
+    const table = [["Role", "Name", "Class", "Roll", "Login ID", "Password"], ...loginRows.map((c) => [c.role, c.name, c.label, c.roll, c.login_id || c.email, c.password])];
+    const csv = table.map((r) => r.map((x: any) => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "new-logins.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   useEffect(() => {
     (async () => {
@@ -62,6 +112,10 @@ export default function ImportStudentsPage() {
     setSummary(null);
     setDone(false);
     setError("");
+    setImportedIds([]);
+    setLoginRows([]);
+    setLoginFailed([]);
+    setLoginError("");
     if (fileInput.current) fileInput.current.value = "";
   }
 
@@ -114,6 +168,7 @@ export default function ImportStudentsPage() {
     } else {
       setResults(json.results);
       setSummary(json.summary);
+      setImportedIds(json.imported_ids || []);
       setDone(true);
     }
     setImporting(false);
@@ -132,13 +187,13 @@ export default function ImportStudentsPage() {
 
   return (
     <AdminLayout active="students" fullName={fullName}>
-      <Link href="/admin/students" className="t-back"><ArrowLeft size={15} /> Students</Link>
-      <h1 className="t-page-title" style={{ marginTop: 8 }}>Import Students from a File</h1>
+      <Link href="/admin/students" className="t-back no-print"><ArrowLeft size={15} /> Students</Link>
+      <h1 className="t-page-title no-print" style={{ marginTop: 8 }}>Import Students from a File</h1>
 
-      <div className="portal-panel">
+      <div className="portal-panel no-print">
         <h2>Step 1 &mdash; Download the template</h2>
         <p style={{ marginTop: 0 }}>
-          Fill in one student per row. Full Name, Roll No and Class are required. The sheet named
+          Fill in one student per row. Full Name, Roll No and Class are required. GR Number and Parent Phone are optional but useful: the GR number becomes the login ID and the phone number is used for WhatsApp fee reminders. The sheet named
           &ldquo;Instructions&rdquo; explains every column.
         </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -151,7 +206,7 @@ export default function ImportStudentsPage() {
         </div>
       </div>
 
-      <div className="portal-panel">
+      <div className="portal-panel no-print">
         <h2>Step 2 &mdash; Upload your filled file</h2>
         <p style={{ marginTop: 0 }}>You&apos;ll see a preview first. Nothing is saved until you press Import.</p>
         <label className="import-drop">
@@ -164,7 +219,7 @@ export default function ImportStudentsPage() {
       </div>
 
       {summary && (
-        <div className="portal-panel">
+        <div className="portal-panel no-print">
           {done ? (
             <div className="import-done">
               <CheckCircle2 size={28} />
@@ -229,6 +284,69 @@ export default function ImportStudentsPage() {
           </div>
         </div>
       )}
+
+      {done && importedIds.length > 0 && (
+        <div className="portal-panel no-print">
+          <h2>Make logins for these {importedIds.length} students</h2>
+          <p style={{ marginTop: 0 }}>Each login is linked to its student. The login ID is the GR number (students without one get a class-and-roll ID). Passwords are shown once, so print or download them.</p>
+          <label className="rc-chip" style={{ marginBottom: 6 }}><input type="checkbox" checked={wantStudent} onChange={(e) => setWantStudent(e.target.checked)} /> Student logins</label>{" "}
+          <label className="rc-chip" style={{ marginBottom: 6 }}><input type="checkbox" checked={wantParent} onChange={(e) => setWantParent(e.target.checked)} /> Parent logins</label>
+          <div>
+            <button className="btn btn-primary" onClick={makeLogins} disabled={makingLogins || (!wantStudent && !wantParent)}>
+              <KeyRound size={15} /> {makingLogins ? `Creating… ${loginRows.length}` : "Create logins"}
+            </button>
+          </div>
+          {loginError && <p className="error-text" role="alert">{loginError}</p>}
+          {loginRows.length > 0 && (
+            <>
+              <div className="t-error" style={{ background: "#fff7e0", color: "#7a5a00", borderColor: "#ecd48b", marginTop: 12 }}>
+                <span><strong>Save these now.</strong> Passwords can&apos;t be shown again after you leave this page.</span>
+              </div>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: "12px 0" }}>
+                <button className="btn btn-primary" onClick={() => window.print()}><Printer size={15} /> Print slips</button>
+                <button className="btn btn-outline" onClick={downloadLoginCsv}><Download size={15} /> Download list (CSV)</button>
+              </div>
+              <div style={{ overflowX: "auto", maxHeight: 320, overflowY: "auto" }}>
+                <table className="data-table">
+                  <thead><tr><th>Name</th><th>Class</th><th>Login ID</th><th>Password</th></tr></thead>
+                  <tbody>
+                    {loginRows.map((c) => (
+                      <tr key={c.email}>
+                        <td>{c.name}</td><td>{c.label}{c.roll ? ` · Roll ${c.roll}` : ""}</td>
+                        <td style={{ fontFamily: "monospace", fontSize: "0.8rem" }}>{c.login_id || c.email}</td>
+                        <td style={{ fontFamily: "monospace", fontWeight: 700 }}>{c.password}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+          {loginFailed.length > 0 && (
+            <div style={{ marginTop: 10 }}>
+              <strong>{loginFailed.length} could not be created</strong>
+              {loginFailed.map((f, i) => <p key={i} className="error-text" style={{ margin: "4px 0" }}>{f.name} ({f.label}): {f.error}</p>)}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="print-only">
+        <div className="slip-grid">
+          {loginRows.map((c) => (
+            <div className="slip" key={c.email}>
+              <div className="slip-school">Government Boys High School, P.H. Pilot, Dadu</div>
+              <div className="slip-role">{c.role === "parent" ? "Parent" : "Student"} Portal Login</div>
+              <div className="slip-name">{c.name}</div>
+              <div className="slip-line">{c.label}{c.roll ? ` · Roll ${c.roll}` : ""}</div>
+              <div className="slip-line">Website: <strong>{origin}/login</strong></div>
+              <div className="slip-line">Login ID: <strong>{c.login_id || c.email}</strong></div>
+              <div className="slip-line">Password: <strong className="slip-pw">{c.password}</strong></div>
+              <div className="slip-note">Please change your password after your first login.</div>
+            </div>
+          ))}
+        </div>
+      </div>
     </AdminLayout>
   );
 }

@@ -11,7 +11,7 @@ export async function GET(request: Request) {
 
   const { data: paper } = await supabaseAdmin
     .from("exam_subjects")
-    .select("id, exam_id, class_id, exam_date, start_time, end_time, room, classes(name, grade, section), subjects(name), exams(id, name, block_slip_unpaid)")
+    .select("id, exam_id, class_id, max_marks, exam_date, start_time, end_time, room, classes(name, grade, section), subjects(name), exams(id, name, block_slip_unpaid)")
     .eq("id", id)
     .maybeSingle();
   if (!paper) return NextResponse.json({ error: "Paper not found." }, { status: 404 });
@@ -46,6 +46,7 @@ export async function GET(request: Request) {
       start_time: paper.start_time,
       end_time: paper.end_time,
       room: paper.room || "",
+      max_marks: paper.max_marks,
     },
     students: list,
     counts: { total: list.length, present: list.filter((s) => s.status === "present").length, absent: list.filter((s) => s.status === "absent").length },

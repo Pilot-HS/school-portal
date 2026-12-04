@@ -8,7 +8,7 @@ import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
 import { classLabel } from "@/lib/teacherUi";
 
-type Created = { name: string; student: string; label: string; roll: string; role: string; email: string; password: string };
+type Created = { name: string; student: string; label: string; roll: string; role: string; email: string; login_id?: string; password: string };
 
 const KIND_LABEL: Record<string, string> = { student: "Student", parent: "Parent", teacher: "Teacher" };
 
@@ -104,8 +104,8 @@ export default function BulkLoginsPage() {
   }
 
   function downloadCsv() {
-    const rows = [["Role", "Name", "Class", "Roll", "Login email", "Password"]];
-    created.forEach((c) => rows.push([KIND_LABEL[c.role], c.name, c.label, c.roll, c.email, c.password]));
+    const rows = [["Role", "Name", "Class", "Roll", "Login ID", "Password"]];
+    created.forEach((c) => rows.push([KIND_LABEL[c.role], c.name, c.label, c.roll, c.login_id || c.email, c.password]));
     const csv = rows.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv" }));
     const a = document.createElement("a");
@@ -169,13 +169,13 @@ export default function BulkLoginsPage() {
             </div>
             <div style={{ overflowX: "auto", maxHeight: 420, overflowY: "auto" }}>
               <table className="data-table">
-                <thead><tr><th>Name</th><th>Class / ref.</th><th>Login email</th><th>Password</th></tr></thead>
+                <thead><tr><th>Name</th><th>Class / ref.</th><th>Login ID</th><th>Password</th></tr></thead>
                 <tbody>
                   {created.map((c) => (
                     <tr key={c.email}>
                       <td>{c.name}</td>
                       <td>{c.label}{c.roll ? ` · Roll ${c.roll}` : ""}</td>
-                      <td style={{ fontFamily: "monospace", fontSize: "0.8rem" }}>{c.email}</td>
+                      <td style={{ fontFamily: "monospace", fontSize: "0.8rem" }}>{c.login_id || c.email}</td>
                       <td style={{ fontFamily: "monospace", fontWeight: 700 }}>{c.password}</td>
                     </tr>
                   ))}
@@ -203,7 +203,7 @@ export default function BulkLoginsPage() {
               <div className="slip-name">{c.name}</div>
               <div className="slip-line">{c.label}{c.roll ? ` · Roll ${c.roll}` : ""}</div>
               <div className="slip-line">Website: <strong>{origin}/login</strong></div>
-              <div className="slip-line">Email: <strong>{c.email}</strong></div>
+              <div className="slip-line">Login ID: <strong>{c.login_id || c.email}</strong></div>
               <div className="slip-line">Password: <strong className="slip-pw">{c.password}</strong></div>
               <div className="slip-note">Please change your password after your first login.</div>
             </div>
