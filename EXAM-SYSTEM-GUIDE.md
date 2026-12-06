@@ -52,3 +52,30 @@ Teacher class tests and exams that existed before this update stay visible as be
 - QR scan while logged out: the Log in button returns to the same student after login.
 - GR-number logins: students type just their GR number; parents type p + GR number (for example p1234).
 - Re-run `database/exam-system-setup.sql` once more (it only adds the parent phone column).
+
+## Logins, import and marks sheets
+- **Reset & Print Logins** (Admin > People): pick a class, give its students (or parents) NEW passwords and print slips. Old passwords stop working. Passwords can never be read back, so this is the only way to print a sheet for students who already have a login.
+- **Import students:** the template now has an optional Parent Phone column. After importing, the page offers to create student and/or parent logins for exactly the students just imported, with printable slips.
+- **Bulk Logins and slips** now show the Login ID (the GR number for students, p + GR number for parents).
+- **Marks Sheets** (Admin > Exam System, Teacher > Marks Sheets): blank class list per paper, or all papers of a class, with boxes for marks, absent and remarks.
+
+## Attendance by QR scan
+- **Teacher > Scan Attendance** and **Admin > Academics > Scan Attendance (QR)**.
+- Teacher: choose your class, scan each student's QR as they arrive. Admin can also scan all classes at the school gate.
+- A scan marks the student Present, or Late if a "late after" time is set (admin sets it on the same page). Scans count for today only, skip Sundays and holidays.
+- A student already marked Present, Late or Leave is not changed by a second scan. A student marked Absent by mistake becomes Present when scanned.
+- "Mark the not scanned as absent" closes the day in one tap.
+- It writes to the same attendance records as the normal Attendance page, so reports, alerts and the student's attendance tab all work as before.
+
+## Continuous scanning (attendance and exam hall)
+Press Start camera once and keep the phone pointed at the students. Each QR code is read automatically as it comes into view,
+saved, and the result (name and status) is shown over the camera picture with a beep and a vibration. Move to the next code;
+no photos, no stopping and starting. Codes are queued, so none is lost while the previous one is being saved.
+The same code is ignored for 6 seconds so it is not counted twice. The screen is kept awake, and a torch button appears on phones that have one.
+
+## One-time password change and login passwords
+- **Student/parent:** Overview tab > My Password > "Ask to change my password" (once). After a teacher or the admin approves it, they type a new password (8+ characters).
+- **Teacher:** Password Requests tab (students of their own classes). **Admin:** People > Password Requests (all). Approve, reject, or "Give a new password now" (shown once, printable).
+- **Admin > Login Passwords:** pick a class to see login IDs and the passwords the system generated (bulk logins, add-student logins, resets). They are stored encrypted. Optional Vercel variable `PASSWORD_VAULT_KEY` (long random text) sets the encryption key; without it the service key is used.
+- A password the student chooses is NOT stored anywhere readable. It shows as "Set by the student", and staff can give a new one.
+- Run `exam-system-setup.sql` again for the two new tables (password_requests, login_vault).
