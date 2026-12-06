@@ -16,6 +16,8 @@ import {
   ChevronRight,
   Clock,
   Coffee,
+  ScanLine,
+  Award,
 } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import TimetableGrid from "@/components/TimetableGrid";
@@ -31,7 +33,7 @@ function greeting() {
 
 export default function TeacherDashboard() {
   const router = useRouter();
-  const { role, fullName, teacher, timetable } = useTeacher();
+  const { role, fullName, teacher, timetable, classes, myClassIds } = useTeacher();
   const [assignments, setAssignments] = useState<any[]>([]);
   const [notices, setNotices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,7 +84,13 @@ export default function TeacherDashboard() {
     .filter((e) => e.day_of_week === todayName)
     .sort((a, b) => a.period_number - b.period_number);
 
-  const myClassNames = Array.from(new Set(timetable.map((e) => e.classes?.name).filter(Boolean))) as string[];
+  // classes from the timetable plus the ones the teacher is class teacher of or covering
+  const myClassNames = Array.from(
+    new Set([
+      ...timetable.map((e) => e.classes?.name),
+      ...classes.filter((c: any) => myClassIds.includes(c.id)).map((c: any) => c.name || classLabel(c)),
+    ].filter(Boolean))
+  ) as string[];
 
   const todayISO = localISODate(now);
   const plus = (days: number) => {
@@ -97,11 +105,13 @@ export default function TeacherDashboard() {
 
   const actions = [
     { href: "/teacher/attendance", title: "Mark Attendance", desc: "Take attendance in a few taps", icon: ClipboardCheck, tone: "green" },
+    { href: "/teacher/scan-attendance", title: "Scan Attendance", desc: "Scan student QR codes as they arrive", icon: ScanLine, tone: "blue" },
     { href: "/teacher/tests", title: "Tests & Exams", desc: "Create a test, enter marks", icon: FileText, tone: "blue" },
     { href: "/teacher/assignments/new", title: "Post Assignment", desc: "Share homework with a class", icon: BookOpen, tone: "amber" },
     { href: "/teacher/students", title: "My Students", desc: "Class lists and attendance", icon: Users, tone: "green" },
     { href: "/teacher/leave", title: "Apply for Leave", desc: "Send a request to the admin", icon: CalendarOff, tone: "red" },
     { href: "/teacher/assignments", title: "My Assignments", desc: "Edit or remove homework", icon: BookOpen, tone: "blue" },
+    { href: "/teacher/analysis", title: "Result Analysis", desc: "Pass rates and weak students", icon: Award, tone: "amber" },
   ];
 
   return (

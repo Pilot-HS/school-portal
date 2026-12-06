@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Search, Users, TrendingUp, AlertTriangle } from "lucide-react";
+import Link from "next/link";
+import { Search, Users, TrendingUp, AlertTriangle, MessageCircle } from "lucide-react";
+import { waNumber } from "@/lib/examHelpers";
 import { useTeacher } from "@/components/TeacherShell";
 import ClassSelect from "@/components/ClassSelect";
 import { teacherApi } from "@/lib/teacherApi";
@@ -93,7 +95,7 @@ export default function StudentsPage() {
             <div style={{ overflowX: "auto" }}>
               <table className="data-table">
                 <thead>
-                  <tr><th>Roll</th><th>Name</th><th>GR No.</th><th>House</th><th>Attendance</th><th>Absent</th></tr>
+                  <tr><th>Roll</th><th>Name</th><th>GR No.</th><th>House</th><th>Attendance</th><th>Absent</th><th></th></tr>
                 </thead>
                 <tbody>
                   {shown.map((s) => (
@@ -110,6 +112,19 @@ export default function StudentsPage() {
                         )}
                       </td>
                       <td>{s.absent}</td>
+                      <td style={{ whiteSpace: "nowrap" }}>
+                        {s.qr_token && <Link href={`/s/${s.qr_token}`} className="btn btn-outline" style={{ padding: "3px 9px", fontSize: "0.75rem" }}>Record</Link>}{" "}
+                        <a
+                          className="btn btn-outline"
+                          style={{ padding: "3px 9px", fontSize: "0.75rem" }}
+                          href={`https://wa.me/${waNumber(s.parent_phone)}?text=${encodeURIComponent(`Assalam o Alaikum. This is a message from the class teacher of ${s.full_name} (Government Boys High School, Pilot, Dadu).`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={s.parent_phone ? "WhatsApp the parent" : "No number saved: WhatsApp will ask you to choose a contact"}
+                        >
+                          <MessageCircle size={12} /> Parent
+                        </a>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

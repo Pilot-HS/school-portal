@@ -17,11 +17,10 @@ export async function GET(request: Request) {
 
   if (!(await canAccessClass(auth, classId))) return noAccessResponse();
 
-  const { data: students, error } = await supabaseAdmin
-    .from("students")
-    .select("id, full_name, roll_no, gr_number, house, is_active")
-    .eq("class_id", classId)
-    .order("roll_no");
+  // qr_token and parent_phone exist only after the latest database setup script: ask for them first, fall back if missing
+  let res: any = await supabaseAdmin.from("students").select("id, full_name, roll_no, gr_number, house, is_active, qr_token, parent_phone").eq("class_id", classId).order("roll_no");
+  if (res.error) res = await supabaseAdmin.from("students").select("id, full_name, roll_no, gr_number, house, is_active").eq("class_id", classId).order("roll_no");
+  const { data: students, error } = res;
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
@@ -63,6 +62,8 @@ export async function GET(request: Request) {
         roll_no: s.roll_no,
         gr_number: s.gr_number || null,
         house: s.house || null,
+        qr_token: s.qr_token || null,
+        parent_phone: s.parent_phone || null,
         ...t,
         total,
         pct: total > 0 ? Math.round(((t.present + t.late) / total) * 100) : null,
