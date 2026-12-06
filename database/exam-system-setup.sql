@@ -165,3 +165,20 @@ create table if not exists public.login_vault (
   created_at timestamptz not null default now()
 );
 alter table public.login_vault enable row level security;
+
+-- 15. Class teacher: a teacher can be made the class teacher of a class (gives access without a timetable)
+alter table public.classes add column if not exists class_teacher_id text;
+
+-- 16. Extra books added by the school (the STBB textbook list is built into the portal)
+create table if not exists public.books (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  title text not null,
+  grade integer,                 -- class number 1 to 12; empty = every class
+  subject text,
+  medium text,
+  url text not null,
+  note text,
+  added_by text
+);
+alter table public.books enable row level security;

@@ -23,16 +23,18 @@ import Link from "next/link";
 import QrCode from "@/components/QrCode";
 import ExamSlip from "@/components/ExamSlip";
 import PasswordChangeCard from "@/components/PasswordChangeCard";
+import BooksList from "@/components/BooksList";
 import { studentQrUrl } from "@/lib/qr";
 import { dayName, fmtDate, fmtTimeRange, RESULT_STATUS_SHORT } from "@/lib/examHelpers";
 import { localISODate, formatDate } from "@/lib/teacherUi";
 
-type TabKey = "overview" | "attendance" | "homework" | "exams" | "results" | "report" | "fees" | "timetable";
+type TabKey = "overview" | "attendance" | "homework" | "books" | "exams" | "results" | "report" | "fees" | "timetable";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "overview", label: "Overview" },
   { key: "attendance", label: "Attendance" },
   { key: "homework", label: "Homework" },
+  { key: "books", label: "Books" },
   { key: "exams", label: "Exams" },
   { key: "results", label: "Results" },
   { key: "report", label: "Report Card" },
@@ -499,6 +501,8 @@ export default function StudentView({
           )
         )
       )}
+
+      {tab === "books" && <BooksList studentId={student.id} />}
 
       {tab === "overview" && <PasswordChangeCard />}
 

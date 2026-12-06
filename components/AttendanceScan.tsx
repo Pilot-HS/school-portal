@@ -5,6 +5,7 @@ import QrScanner, { ScanResult } from "@/components/QrScanner";
 import ClassSelect from "@/components/ClassSelect";
 import { teacherApi } from "@/lib/teacherApi";
 import { extractToken } from "@/lib/qr";
+import { waNumber } from "@/lib/examHelpers";
 
 type Flash = { kind: "ok" | "bad" | "warn"; text: string } | null;
 const STATUS_LABEL: Record<string, string> = { present: "Present", late: "Late", absent: "Absent", leave: "Leave" };
@@ -21,6 +22,7 @@ export default function AttendanceScan({ classes, myClassIds, isAdmin }: { class
   const [savedLate, setSavedLate] = useState("");
   const [lateMsg, setLateMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [phones, setPhones] = useState<Record<string, string>>({});
   const today = new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10);
 
   useEffect(() => {
@@ -36,6 +38,15 @@ export default function AttendanceScan({ classes, myClassIds, isAdmin }: { class
   }, [classId, today]);
 
   useEffect(() => { loadRoster(); }, [loadRoster]);
+
+  useEffect(() => {
+    setPhones({});
+    if (!classId) return;
+    teacherApi(`/api/teacher/parent-phones?class_id=${classId}`).then(({ ok, data }) => ok && setPhones(data.phones || {}));
+  }, [classId]);
+
+  const absentLink = (s: any) =>
+    `https://wa.me/${waNumber(phones[s.id])}?text=${encodeURIComponent(`Assalam o Alaikum. ${s.full_name} (Roll ${s.roll_no}) was absent from school today. Please let us know the reason. Government Boys High School, Pilot, Dadu.`)}`;
 
   const onScan = useCallback(
     async (text: string): Promise<ScanResult> => {
@@ -163,6 +174,9 @@ export default function AttendanceScan({ classes, myClassIds, isAdmin }: { class
               <div className="hall-row" key={s.id}>
                 <span className="att-roll">{s.roll_no}</span>
                 <span className="att-name" style={{ flex: 1 }}>{s.full_name}</span>
+                {st === "absent" && (
+                  <a className="btn btn-outline" style={{ padding: "2px 8px", fontSize: "0.72rem" }} href={absentLink(s)} target="_blank" rel="noopener noreferrer" title={phones[s.id] ? "Tell the parent on WhatsApp" : "No number saved: WhatsApp will ask you to choose a contact"}>WhatsApp parent</a>
+                )}
                 {st ? <span className={`pill ${st === "present" ? "pill-green" : st === "late" ? "pill-amber" : st === "absent" ? "pill-red" : "pill-gray"}`}>{STATUS_LABEL[st] || st}</span> : <span className="pill pill-gray">&mdash;</span>}
               </div>
             );

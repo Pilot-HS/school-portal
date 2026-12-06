@@ -64,6 +64,8 @@ const GROUPS: { title: string | null; items: NavItem[] }[] = [
     title: "Academics",
     items: [
       { key: "attendance", href: "/admin/attendance", label: "Attendance", icon: ClipboardCheck },
+      { key: "books", href: "/admin/books", label: "Books", icon: BookOpen, extra: true },
+      { key: "class-teachers", href: "/admin/class-teachers", label: "Class Teachers", icon: Users, extra: true },
       { key: "scan-attendance", href: "/admin/scan-attendance", label: "Scan Attendance (QR)", icon: ScanLine, extra: true },
       { key: "assignments", href: "/admin/assignments", label: "Assignments", icon: BookOpen },
       { key: "exams", href: "/admin/exams", label: "Exams & Results", icon: Award },

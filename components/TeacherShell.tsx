@@ -56,7 +56,10 @@ const TABS = [
   { href: "/teacher/exam-hall", label: "Exam Hall", icon: ScanLine },
   { href: "/teacher/slips", label: "Exam Slips", icon: Ticket },
   { href: "/teacher/marks-sheet", label: "Marks Sheets", icon: FileText },
+  { href: "/teacher/books", label: "Books", icon: BookOpen },
+  { href: "/teacher/analysis", label: "Result Analysis", icon: Award },
   { href: "/teacher/leave", label: "Leave", icon: CalendarOff },
+  { href: "/teacher/my-attendance", label: "My Attendance", icon: ClipboardCheck },
   { href: "/teacher/profile", label: "Profile", icon: UserCircle },
 ];
 const BOTTOM_MAIN = TABS.slice(0, 4);
