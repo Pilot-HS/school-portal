@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/adminAuth";
 import { supabaseAdmin } from "@/lib/admissionShared";
 import { fetchAllRows } from "@/lib/fetchAll";
 import { grLoginEmail, shortLoginId } from "@/lib/loginId";
+import { vaultSave } from "@/lib/vault";
 
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"; // no look-alike letters (l, i, o, 0, 1)
 const MAX_PER_CALL = 60;
@@ -122,6 +123,7 @@ export async function POST(request: Request) {
       failed.push({ name: c.name, label: c.label, error: link.error.message });
       return;
     }
+    if (kind !== "teacher") await vaultSave(userId, pw, "bulk");
     created.push({ name: c.fullName, student: c.name, label: c.label, roll: c.roll, role: kind, email: c.email, login_id: (kind !== "teacher" && shortLoginId(c.gr, kind as "student" | "parent")) || c.email, password: pw });
   };
 

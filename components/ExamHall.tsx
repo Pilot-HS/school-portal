@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import QrScanner from "@/components/QrScanner";
+import QrScanner, { ScanResult } from "@/components/QrScanner";
 import { teacherApi } from "@/lib/teacherApi";
 import { extractToken } from "@/lib/qr";
 import { dayName, fmtDate, fmtTimeRange } from "@/lib/examHelpers";
@@ -23,7 +23,6 @@ export default function ExamHall() {
   const [manual, setManual] = useState("");
   const [duties, setDuties] = useState<any[]>([]);
   const [error, setError] = useState("");
-  const busyRef = useRef(false);
 
   useEffect(() => {
     (async () => {
@@ -48,30 +47,38 @@ export default function ExamHall() {
 
   useEffect(() => { loadRoster(); }, [loadRoster]);
 
-  async function mark(body: any) {
+  // interactive = false while scanning continuously: no pop-up, the camera keeps going
+  async function mark(body: any, interactive = true): Promise<ScanResult> {
     const { ok, data } = await teacherApi("/api/exam-hall/mark", { body: { exam_subject_id: paperId, ...body } });
     if (ok) {
       const label = data.status === "present" ? "marked present" : data.status === "absent" ? "marked absent" : "mark cleared";
-      setFlash({ kind: "ok", text: `${data.student.full_name} (Roll ${data.student.roll_no}) ${label}.` });
+      const r = { kind: "ok" as const, text: `${data.student.full_name} (Roll ${data.student.roll_no}) ${label}.` };
+      setFlash(r);
       await loadRoster();
-    } else if (data.needs_override) {
-      setFlash({ kind: "warn", text: data.error, token: body.token || "" });
-      if (window.confirm(`${data.error}\n\nLet this student sit anyway?`)) await mark({ ...body, override: true });
-    } else {
-      setFlash({ kind: "bad", text: data.error || "Could not mark." });
+      return r;
     }
+    if (data.needs_override) {
+      if (!interactive) {
+        const r = { kind: "warn" as const, text: `${data.student.full_name}: exam fee unpaid. Not marked. Tap Present in the list to allow.` };
+        setFlash(r);
+        return r;
+      }
+      setFlash({ kind: "warn", text: data.error, token: body.token || "" });
+      if (window.confirm(`${data.error}\n\nLet this student sit anyway?`)) return mark({ ...body, override: true });
+      return;
+    }
+    const r = { kind: "bad" as const, text: data.error || "Could not mark." };
+    setFlash(r);
+    return r;
   }
 
   const onScan = useCallback(
-    async (text: string) => {
+    async (text: string): Promise<ScanResult> => {
       const token = extractToken(text);
-      if (!token) { setFlash({ kind: "bad", text: "This is not a student QR code." }); return; }
-      if (mode === "lookup") { router.push(`/s/${token}`); return; }
-      if (!paperId) { setFlash({ kind: "warn", text: "Choose the exam and paper first." }); return; }
-      if (busyRef.current) return;
-      busyRef.current = true;
-      await mark({ token, status: "present" });
-      busyRef.current = false;
+      if (!token) { const r = { kind: "bad" as const, text: "This is not a student QR code." }; setFlash(r); return r; }
+      if (mode === "lookup") { router.push(`/s/${token}`); return { kind: "ok", text: "Opening the student record…" }; }
+      if (!paperId) { const r = { kind: "warn" as const, text: "Choose the exam and paper first." }; setFlash(r); return r; }
+      return mark({ token, status: "present" }, false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [mode, paperId, router]

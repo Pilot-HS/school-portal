@@ -141,3 +141,27 @@ end $$;
 
 -- 12. Parent's WhatsApp number (used for fee reminders)
 alter table public.students add column if not exists parent_phone text;
+
+-- 13. One-time password change requests (student/parent asks, teacher/admin approves)
+create table if not exists public.password_requests (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  profile_id text not null,
+  student_id text,
+  kind text not null default 'student',
+  status text not null default 'pending',   -- pending, approved, used, rejected, reset
+  approved_by text,
+  approved_at timestamptz,
+  used_at timestamptz
+);
+create index if not exists password_requests_profile_idx on public.password_requests (profile_id);
+alter table public.password_requests enable row level security;
+
+-- 14. Auto-generated passwords, kept ENCRYPTED so the admin can look them up until the student sets their own.
+create table if not exists public.login_vault (
+  profile_id text primary key,
+  secret text not null,
+  source text,
+  created_at timestamptz not null default now()
+);
+alter table public.login_vault enable row level security;

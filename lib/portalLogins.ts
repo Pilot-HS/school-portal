@@ -1,6 +1,7 @@
 import { randomInt } from "crypto";
 import { supabaseAdmin } from "@/lib/roleAuth";
 import { grLoginEmail, loginSlug, shortLoginId } from "@/lib/loginId";
+import { vaultSave } from "@/lib/vault";
 
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"; // no look-alike letters (l, i, o, 0, 1)
 export const makePassword = () => Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
@@ -35,5 +36,6 @@ export async function createPortalLogin(kind: "student" | "parent", student: { i
     .update(kind === "student" ? { profile_id: userData.user.id } : { parent_profile_id: userData.user.id })
     .eq("id", student.id);
   if (linkError) return { error: linkError.message };
+  await vaultSave(userData.user.id, password, "created");
   return { role: kind, email, login_id: shortLoginId(student.gr_number, kind) || email, password };
 }

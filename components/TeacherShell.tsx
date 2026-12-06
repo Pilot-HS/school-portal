@@ -15,6 +15,7 @@ import {
   Award,
   ScanLine,
   Ticket,
+  KeyRound,
   MoreHorizontal,
   X,
 } from "lucide-react";
@@ -50,6 +51,8 @@ const TABS = [
   { href: "/teacher/assignments", label: "Assignments", icon: BookOpen },
   { href: "/teacher/mcq", label: "MCQ & OMR", icon: ListChecks },
   { href: "/teacher/report-cards", label: "Report Cards", icon: Award },
+  { href: "/teacher/scan-attendance", label: "Scan Attendance", icon: ScanLine },
+  { href: "/teacher/password-requests", label: "Password Requests", icon: KeyRound },
   { href: "/teacher/exam-hall", label: "Exam Hall", icon: ScanLine },
   { href: "/teacher/slips", label: "Exam Slips", icon: Ticket },
   { href: "/teacher/marks-sheet", label: "Marks Sheets", icon: FileText },

@@ -64,6 +64,7 @@ const GROUPS: { title: string | null; items: NavItem[] }[] = [
     title: "Academics",
     items: [
       { key: "attendance", href: "/admin/attendance", label: "Attendance", icon: ClipboardCheck },
+      { key: "scan-attendance", href: "/admin/scan-attendance", label: "Scan Attendance (QR)", icon: ScanLine, extra: true },
       { key: "assignments", href: "/admin/assignments", label: "Assignments", icon: BookOpen },
       { key: "exams", href: "/admin/exams", label: "Exams & Results", icon: Award },
       { key: "timetable", href: "/admin/timetable", label: "Timetable", icon: CalendarClock },
@@ -91,6 +92,8 @@ const GROUPS: { title: string | null; items: NavItem[] }[] = [
       { key: "accounts", href: "/admin/create-user", label: "Accounts", icon: UserPlus },
       { key: "bulk-logins", href: "/admin/bulk-logins", label: "Bulk Logins", icon: UserPlus, extra: true },
       { key: "login-sheets", href: "/admin/login-sheets", label: "Reset & Print Logins", icon: KeyRound, extra: true },
+      { key: "password-requests", href: "/admin/password-requests", label: "Password Requests", icon: KeyRound, extra: true },
+      { key: "login-passwords", href: "/admin/login-passwords", label: "Login Passwords", icon: KeyRound, extra: true },
       { key: "report-cards", href: "/admin/report-cards", label: "Report Cards", icon: Award, extra: true },
     ],
   },

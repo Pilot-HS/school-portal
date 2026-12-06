@@ -22,6 +22,7 @@ import { Printer } from "lucide-react";
 import Link from "next/link";
 import QrCode from "@/components/QrCode";
 import ExamSlip from "@/components/ExamSlip";
+import PasswordChangeCard from "@/components/PasswordChangeCard";
 import { studentQrUrl } from "@/lib/qr";
 import { dayName, fmtDate, fmtTimeRange, RESULT_STATUS_SHORT } from "@/lib/examHelpers";
 import { localISODate, formatDate } from "@/lib/teacherUi";
@@ -498,6 +499,8 @@ export default function StudentView({
           )
         )
       )}
+
+      {tab === "overview" && <PasswordChangeCard />}
 
       {tab === "exams" && (
         <>

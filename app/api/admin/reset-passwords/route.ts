@@ -5,6 +5,7 @@ import { fetchAllRows } from "@/lib/fetchAll";
 import { logAudit } from "@/lib/audit";
 import { shortLoginId } from "@/lib/loginId";
 import { makePassword } from "@/lib/portalLogins";
+import { vaultSave } from "@/lib/vault";
 
 const MAX_PER_CALL = 40;
 
@@ -51,6 +52,7 @@ export async function POST(request: Request) {
       failed.push({ name: s.full_name, error: error.message });
       return;
     }
+    await vaultSave(userId, password, "reset");
     const { data: u } = await supabaseAdmin.auth.admin.getUserById(userId);
     const email = u?.user?.email || "";
     done.push({
