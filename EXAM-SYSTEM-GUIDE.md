@@ -79,3 +79,17 @@ The same code is ignored for 6 seconds so it is not counted twice. The screen is
 - **Admin > Login Passwords:** pick a class to see login IDs and the passwords the system generated (bulk logins, add-student logins, resets). They are stored encrypted. Optional Vercel variable `PASSWORD_VAULT_KEY` (long random text) sets the encryption key; without it the service key is used.
 - A password the student chooses is NOT stored anywhere readable. It shows as "Set by the student", and staff can give a new one.
 - Run `exam-system-setup.sql` again for the two new tables (password_requests, login_vault).
+
+## Teacher panel additions
+- **Class Teachers** (Admin > Academics): make a teacher the class teacher of a class. They get that class (attendance, marks, students, slips) without a timetable. Run the latest `exam-system-setup.sql` once more first.
+- **My Students:** each student has a Record button (full record via the QR page) and a Parent WhatsApp button.
+- **Scan Attendance:** absent students get a WhatsApp parent button.
+- **Result Analysis** (Teacher): pass %, averages, top three, weak students for the teacher's own classes.
+- **My Attendance:** the teacher's own attendance (as marked by the admin) for the last 90 days, plus upcoming school holidays.
+- Home quick actions now include Scan Attendance and Result Analysis; the Home class list also counts class-teacher and cover classes.
+
+## Books
+- **Student/parent:** a Books tab with the class's textbooks. **Teacher:** Books tab (any class). **Admin:** Academics > Books.
+- The Sindh Textbook Board (STBB) list for classes VI to X is built into the portal (108 titles, English/Urdu/Sindhi). Each book opens on the board's own eBooks site, so the files are always the board's current ones. For other classes the page shows links to STBB's class pages.
+- The admin can add extra books or notes as web links (Google Drive PDF, publisher page) per class, with an optional medium and note.
+- Run the latest `exam-system-setup.sql` once more (it adds the `books` table).
