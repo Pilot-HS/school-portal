@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { LogOut, Globe } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
+import SchoolLogo from "@/components/SchoolLogo";
 
 const ROLE_LABELS: Record<string, string> = {
   student: "Student Portal",
@@ -30,7 +31,7 @@ export default function PortalNav({
   return (
     <div className="topnav">
       <div className="nav-left">
-        <div className="nav-mark">G</div>
+        <SchoolLogo size={38} className="nav-logo" />
         <div>
           <div className="brand">GBHS Pilot Dadu</div>
           <div className="role-tag">{ROLE_LABELS[role] || "Portal"}</div>

@@ -62,6 +62,13 @@ const TABS = [
   { href: "/teacher/my-attendance", label: "My Attendance", icon: ClipboardCheck },
   { href: "/teacher/profile", label: "Profile", icon: UserCircle },
 ];
+// The left-hand menu (like the admin panel): the same pages, grouped
+const GROUPS: { title?: string; hrefs: string[] }[] = [
+  { hrefs: ["/teacher"] },
+  { title: "Classroom", hrefs: ["/teacher/attendance", "/teacher/scan-attendance", "/teacher/students", "/teacher/assignments", "/teacher/books"] },
+  { title: "Tests & Exams", hrefs: ["/teacher/tests", "/teacher/mcq", "/teacher/marks-sheet", "/teacher/slips", "/teacher/exam-hall", "/teacher/analysis", "/teacher/report-cards"] },
+  { title: "Me & School", hrefs: ["/teacher/leave", "/teacher/my-attendance", "/teacher/password-requests", "/teacher/profile"] },
+];
 const BOTTOM_MAIN = TABS.slice(0, 4);
 const BOTTOM_MORE = TABS.slice(4);
 
@@ -166,19 +173,27 @@ export default function TeacherShell({ children }: { children: React.ReactNode }
     <TeacherContext.Provider value={state}>
       <PortalNav role={state.role} fullName={state.fullName} />
 
-      {/* Desktop tabs */}
-      <nav className="t-tabs" aria-label="Teacher menu">
-        {TABS.map((t) => {
-          const Icon = t.icon;
-          return (
-            <Link key={t.href} href={t.href} className={isActive(t.href) ? "active" : ""}>
-              <Icon size={16} /> {t.label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <div className="t-shell">{children}</div>
+      {/* Left-hand menu on tablets and computers (on phones the bottom menu is used) */}
+      <div className="admin-shell">
+        <nav className="admin-sidebar" aria-label="Teacher menu">
+          {GROUPS.map((group, gi) => (
+            <div key={gi}>
+              {group.title && <div className="admin-group-title">{group.title}</div>}
+              {group.hrefs.map((href) => {
+                const t = TABS.find((x) => x.href === href);
+                if (!t) return null;
+                const Icon = t.icon;
+                return (
+                  <Link key={t.href} href={t.href} className={isActive(t.href) ? "active" : ""}>
+                    <Icon size={16} /> {t.label}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+        <div className="admin-content t-content t-shell">{children}</div>
+      </div>
 
       {/* Phone bottom menu */}
       {moreOpen && (

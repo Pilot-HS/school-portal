@@ -54,9 +54,9 @@ export default function BooksList({ studentId, canPickGrade = false, onDelete }:
             <div className="chip-row">
               {MEDIUMS.map((m) => <button key={m} className={`rc-chip ${medium === m ? "on" : ""}`} onClick={() => setMedium(m)}>{m === "All" ? "All mediums" : m}</button>)}
             </div>
-            <div className="auth-input-wrap" style={{ maxWidth: 360 }}>
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a book" aria-label="Search books" />
-              <span className="auth-toggle" style={{ pointerEvents: "none" }}><Search size={16} /></span>
+            <div style={{ position: "relative", maxWidth: 360 }}>
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a book" aria-label="Search books" style={{ paddingRight: 36 }} />
+              <Search size={16} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "var(--muted)", pointerEvents: "none" }} />
             </div>
             <p className="form-note" style={{ marginBottom: 0 }}>
               Books of the Sindh Textbook Board. Each one opens on the board&apos;s own website (<a href={data.all_url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-2)" }}>see all Class {ROMAN[data.grade]} books there</a>), where you can read or download it.

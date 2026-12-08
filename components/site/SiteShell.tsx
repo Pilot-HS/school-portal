@@ -31,7 +31,7 @@ export default function SiteShell({ settings, menu, activeHref, pageId, pageTitl
       <header className="site-header">
         <div className="container nav-row">
           <Link href="/" className="brand">
-            <div className="brand-mark">{mark}</div>
+            <img src="/logo-192.png" alt="" className="brand-logo" width={46} height={46} />
             <div className="brand-text">
               <span className="school-name">{g.school_name}</span>
               {g.tagline ? <span className="school-tagline">{g.tagline}</span> : null}
@@ -66,7 +66,7 @@ export default function SiteShell({ settings, menu, activeHref, pageId, pageTitl
           <div className="footer-grid">
             <div>
               <div className="brand" style={{ marginBottom: 14 }}>
-                <div className="brand-mark">{mark}</div>
+                <img src="/logo-192.png" alt="" className="brand-logo" width={46} height={46} />
                 <div className="brand-text"><span className="school-name" style={{ color: "#fff" }}>{g.school_name}</span></div>
               </div>
               {f.about ? <p style={{ fontSize: "0.87rem", maxWidth: 280 }}>{f.about}</p> : null}

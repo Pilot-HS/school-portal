@@ -1,4 +1,5 @@
 import QrCode from "@/components/QrCode";
+import SchoolLogo from "@/components/SchoolLogo";
 import { fmtDate, fmtTimeRange } from "@/lib/examHelpers";
 import { studentQrUrl } from "@/lib/qr";
 
@@ -32,6 +33,7 @@ export default function ExamSlip({
   return (
     <div className="exam-slip">
       <div className="es-head">
+        <SchoolLogo size={64} hd className="es-logo" />
         <div className="es-school">{school}</div>
         <div className="es-title">EXAM SLIP</div>
         <div className="es-sub">

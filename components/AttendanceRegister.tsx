@@ -6,6 +6,7 @@ import ClassSelect from "@/components/ClassSelect";
 import { teacherApi } from "@/lib/teacherApi";
 import { addDays, dayInfos, DayInfo, monthChunks, STATUS_CODE, STATUS_LABEL, totalsFor } from "@/lib/attendanceStats";
 import { formatDate, localISODate } from "@/lib/teacherUi";
+import SchoolLogo from "@/components/SchoolLogo";
 
 const SCHOOL = "Government Boys High School, P.H. Pilot, Dadu";
 const WEEKDAY = ["S", "M", "T", "W", "T", "F", "S"];
@@ -199,7 +200,7 @@ export default function AttendanceRegister({
       {data && students.length > 0 && (
         <div className="print-sheet ar-sheet">
           <div className="ar-head">
-            <div className="ar-school">{SCHOOL}</div>
+            <div className="ar-school"><SchoolLogo size={44} hd style={{ verticalAlign: "middle", marginRight: 10 }} />{SCHOOL}</div>
             <div className="ar-title">{title}</div>
             <div className="ar-sub">{workingDays} working days · {sundays} Sundays · {holidayDays.length} holiday{holidayDays.length === 1 ? "" : "s"}</div>
           </div>

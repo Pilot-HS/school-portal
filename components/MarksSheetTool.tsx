@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Printer } from "lucide-react";
+import SchoolLogo from "@/components/SchoolLogo";
 import { teacherApi } from "@/lib/teacherApi";
 import { dayName, fmtDate, fmtTimeRange } from "@/lib/examHelpers";
 
@@ -89,6 +90,7 @@ export default function MarksSheetTool() {
       {sheets.map((sh) => (
         <div className="marks-sheet" key={sh.paper.id}>
           <div className="ms-head">
+            <SchoolLogo size={60} hd className="ms-logo" />
             <div className="ms-school">Government Boys High School, P.H. Pilot, Dadu</div>
             <div className="ms-title">MARKS SHEET</div>
             <div>{sh.paper.exam_name}</div>

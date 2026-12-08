@@ -1,5 +1,6 @@
 // One printable report card. It only displays what it is given.
 import QrCode from "@/components/QrCode";
+import SchoolLogo from "@/components/SchoolLogo";
 import { RESULT_STATUS_SHORT } from "@/lib/examHelpers";
 
 export type RcStudent = {
@@ -128,6 +129,7 @@ export default function ReportCard({
   return (
     <div className={`report-card ${exams.length > 5 ? "rc-dense" : ""}`}>
       <div className="rc-head">
+        <SchoolLogo size={72} hd className="rc-logo" />
         <div className="rc-school">{school}</div>
         <div className="rc-title">STUDENT REPORT CARD</div>
         {yearLabel && <div className="rc-year">Academic Year {yearLabel}</div>}

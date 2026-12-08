@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Printer } from "lucide-react";
 import { teacherApi } from "@/lib/teacherApi";
+import PrintHeader from "@/components/PrintHeader";
 
 const Bar = ({ value }: { value: number | null }) => (
   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -48,6 +49,7 @@ export default function ExamAnalysisView({ exams, apiPath }: { exams: any[]; api
 
       {data && (
         <>
+          <PrintHeader title={`Result analysis: ${data.exam.name}`} />
           <p className="form-note">{data.exam.name} · pass mark {data.pass_percentage}% · weak list: failed any subject or below {data.weak_line}%</p>
           {data.classes.length === 0 && <div className="portal-panel"><p>No papers or results for this exam yet.</p></div>}
           {data.classes.map((c: any) => (
