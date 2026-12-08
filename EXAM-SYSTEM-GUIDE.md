@@ -93,3 +93,7 @@ The same code is ignored for 6 seconds so it is not counted twice. The screen is
 - The Sindh Textbook Board (STBB) list for classes VI to X is built into the portal (108 titles, English/Urdu/Sindhi). Each book opens on the board's own eBooks site, so the files are always the board's current ones. For other classes the page shows links to STBB's class pages.
 - The admin can add extra books or notes as web links (Google Drive PDF, publisher page) per class, with an optional medium and note.
 - Run the latest `exam-system-setup.sql` once more (it adds the `books` table).
+
+## School logo
+The logo is saved as `public/logo.png` (print size), `public/logo-192.png` (small) and `app/icon.png` + `app/apple-icon.png` (browser tab and home-screen icon). To change it later, replace these files with a new round, see-through PNG.
+It is on: the top bar of every portal, the login page, the school website header and footer, exam slips, report cards, marks sheets, date sheets, fee receipts, student ID cards, QR cards, login slips (bulk logins, reset and print, import), attendance registers and reports, MCQ papers, the admission confirmation, and the letterhead of printed lists (seating plan, duty roster, fee list, result analysis, login list). The public QR pages (student check and report-card check) show it too.
