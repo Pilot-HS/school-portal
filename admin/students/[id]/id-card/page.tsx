@@ -8,8 +8,10 @@ import AdminLayout from "@/components/AdminLayout";
 import QrCode from "@/components/QrCode";
 import { studentQrUrl } from "@/lib/qr";
 import SchoolLogo from "@/components/SchoolLogo";
+import { useSchool } from "@/components/SchoolProvider";
 
 export default function StudentIdCardPage() {
+  const school = useSchool();
   const router = useRouter();
   const params = useParams();
   const studentId = params.id as string;
@@ -77,8 +79,7 @@ export default function StudentIdCardPage() {
       }}>
         <div style={{ background: "#163a2b", color: "#fff", padding: "12px 16px", textAlign: "center", position: "relative" }}>
           <SchoolLogo size={46} hd style={{ position: "absolute", left: 10, top: 6 }} />
-          <div style={{ fontSize: "0.95rem", fontWeight: 700 }}>Government Boys High School</div>
-          <div style={{ fontSize: "0.72rem" }}>P.H. Pilot, Dadu</div>
+          <div style={{ fontSize: "0.95rem", fontWeight: 700 }}>{school.name}</div>
         </div>
         <div style={{ padding: "16px", display: "flex", gap: "14px", background: "#fff" }}>
           <div style={{ width: "80px", height: "96px", border: "1px solid #dbe1da", flexShrink: 0, overflow: "hidden" }}>
@@ -105,7 +106,7 @@ export default function StudentIdCardPage() {
           </div>
         )}
         <div style={{ background: "#f6edd9", padding: "8px 16px", fontSize: "0.7rem", textAlign: "center", color: "#a97c22", fontFamily: "-apple-system, sans-serif" }}>
-          This card is the property of GBHS Pilot Dadu
+          This card is the property of {school.shortName}
         </div>
       </div>
     </AdminLayout>

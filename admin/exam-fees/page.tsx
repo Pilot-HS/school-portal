@@ -10,11 +10,13 @@ import { teacherApi } from "@/lib/teacherApi";
 import { useAdmin } from "@/lib/useAdmin";
 import { fmtDate, waNumber } from "@/lib/examHelpers";
 import PrintHeader from "@/components/PrintHeader";
+import { useSchool } from "@/components/SchoolProvider";
 
 const money = (n: number) => `PKR ${Math.round(n).toLocaleString()}`;
 const classText = (c: any) => c?.name || [c?.grade, c?.section].filter(Boolean).join("-");
 
 export default function ExamFeesPage() {
+  const school = useSchool();
   const { loading: authLoading, fullName } = useAdmin();
   const [exams, setExams] = useState<any[]>([]);
   const [classes, setClasses] = useState<any[]>([]);
@@ -91,7 +93,7 @@ export default function ExamFeesPage() {
   }
 
   function reminderLink(r: any) {
-    const text = `Assalam o Alaikum. Reminder from Government Boys High School, Pilot, Dadu: ${r.name} (Class ${r.class_label}, Roll ${r.roll_no}) still has PKR ${Math.round(r.balance).toLocaleString()} left to pay for the ${data?.exam?.name || "exam"} fee. Please pay at the school office. JazakAllah.`;
+    const text = `Assalam o Alaikum. Reminder from ${school.name}: ${r.name} (Class ${r.class_label}, Roll ${r.roll_no}) still has PKR ${Math.round(r.balance).toLocaleString()} left to pay for the ${data?.exam?.name || "exam"} fee. Please pay at the school office. JazakAllah.`;
     const num = waNumber(r.phone);
     return `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
   }

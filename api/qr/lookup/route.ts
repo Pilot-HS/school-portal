@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/roleAuth";
+import { getSchool } from "@/lib/school";
 import { fetchAllRows } from "@/lib/fetchAll";
 import { canAccessClass, todayInSchool } from "@/lib/teacherAccess";
 import { classLabelOf, optionalAuth, ownsStudent } from "@/lib/examServer";
 import { buildExamOverview, buildFeeOverview, buildSchedule } from "@/lib/studentRecord";
 
-const SCHOOL = "Government Boys High School, P.H. Pilot, Dadu";
 
 // What a scanned student QR shows depends on who scans it:
 //  - nobody logged in .......... only "valid student of the school"
@@ -24,6 +24,7 @@ export async function GET(request: Request) {
     .maybeSingle();
   if (!student) return NextResponse.json({ valid: false, error: "No student matches this QR code." }, { status: 404 });
 
+  const SCHOOL = (await getSchool()).name;
   const auth = await optionalAuth(request);
   let level: "public" | "basic" | "full" = "public";
   if (auth) {
