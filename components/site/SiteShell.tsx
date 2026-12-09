@@ -3,11 +3,16 @@ import "../../app/site/site.css";
 import type { MenuItem, SiteSettings } from "@/lib/site/types";
 import SiteBehaviors from "./SiteBehaviors";
 import EditBar from "./EditBar";
+import { getSchool } from "@/lib/school";
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap";
 
-export default function SiteShell({ settings, menu, activeHref, pageId, pageTitle, children }: { settings: SiteSettings; menu: MenuItem[]; activeHref: string; pageId?: string; pageTitle?: string; children: React.ReactNode }) {
+export default async function SiteShell({ settings, menu, activeHref, pageId, pageTitle, children }: { settings: SiteSettings; menu: MenuItem[]; activeHref: string; pageId?: string; pageTitle?: string; children: React.ReactNode }) {
   const g = settings.general;
+  const school = await getSchool();
+  // the name typed in Admin > School Settings wins over the website's own name
+  const schoolName = school.customName ? school.name : g.school_name;
+  const logoSrc = school.logoUrl || "/logo-192.png";
   const f = settings.footer;
   const mark = (g.brand_mark || g.school_name || "G").trim().charAt(0).toUpperCase();
   const isActive = (m: MenuItem) => m.href === activeHref || m.children.some((c) => c.href === activeHref);
@@ -31,9 +36,9 @@ export default function SiteShell({ settings, menu, activeHref, pageId, pageTitl
       <header className="site-header">
         <div className="container nav-row">
           <Link href="/" className="brand">
-            <img src="/logo-192.png" alt="" className="brand-logo" width={46} height={46} />
+            <img src={logoSrc} alt="" className="brand-logo" width={46} height={46} />
             <div className="brand-text">
-              <span className="school-name">{g.school_name}</span>
+              <span className="school-name">{schoolName}</span>
               {g.tagline ? <span className="school-tagline">{g.tagline}</span> : null}
             </div>
           </Link>
@@ -66,8 +71,8 @@ export default function SiteShell({ settings, menu, activeHref, pageId, pageTitl
           <div className="footer-grid">
             <div>
               <div className="brand" style={{ marginBottom: 14 }}>
-                <img src="/logo-192.png" alt="" className="brand-logo" width={46} height={46} />
-                <div className="brand-text"><span className="school-name" style={{ color: "#fff" }}>{g.school_name}</span></div>
+                <img src={logoSrc} alt="" className="brand-logo" width={46} height={46} />
+                <div className="brand-text"><span className="school-name" style={{ color: "#fff" }}>{schoolName}</span></div>
               </div>
               {f.about ? <p style={{ fontSize: "0.87rem", maxWidth: 280 }}>{f.about}</p> : null}
               {f.social.length > 0 && (

@@ -9,11 +9,12 @@ import { teacherApi } from "@/lib/teacherApi";
 import { questionsForVersion, PaperQuestion } from "@/lib/mcqShuffle";
 import { omrSheetSvg } from "@/lib/omrLayout";
 import SchoolLogo from "@/components/SchoolLogo";
+import { useSchool } from "@/components/SchoolProvider";
 
-const SCHOOL = "Government Boys High School, P.H. Pilot, Dadu";
 type Tab = "paper" | "key" | "omr";
 
 export default function PaperPage() {
+  const { name: SCHOOL } = useSchool();
   const router = useRouter();
   const params = useParams();
   const id = String(params?.id || "");

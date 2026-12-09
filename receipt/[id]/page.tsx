@@ -7,11 +7,13 @@ import { teacherApi } from "@/lib/teacherApi";
 import { supabase } from "@/lib/supabaseClient";
 import { fmtDate } from "@/lib/examHelpers";
 import SchoolLogo from "@/components/SchoolLogo";
+import { useSchool } from "@/components/SchoolProvider";
 
 const money = (n: number) => `PKR ${Math.round(n).toLocaleString()}`;
 
 // A printable fee receipt. Open to the admin, or to the student/parent it belongs to.
 export default function ReceiptPage() {
+  const school = useSchool();
   const params = useParams();
   const router = useRouter();
   const id = String(params?.id || "");
@@ -38,8 +40,7 @@ export default function ReceiptPage() {
       </div>
       <div className="receipt">
         <div style={{ textAlign: "center", marginBottom: 6 }}><SchoolLogo size={72} hd /></div>
-        <h1>Government Boys High School</h1>
-        <div style={{ textAlign: "center", fontSize: "0.85em" }}>P.H. Pilot, Dadu</div>
+        <h1>{school.name}</h1>
         <div className="receipt-title">FEE RECEIPT</div>
         <div className="receipt-row"><span>Receipt No.</span><strong>{p.receipt_no}</strong></div>
         <div className="receipt-row"><span>Date</span><strong>{fmtDate(p.paid_on)}</strong></div>

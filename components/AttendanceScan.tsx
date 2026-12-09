@@ -6,6 +6,7 @@ import ClassSelect from "@/components/ClassSelect";
 import { teacherApi } from "@/lib/teacherApi";
 import { extractToken } from "@/lib/qr";
 import { waNumber } from "@/lib/examHelpers";
+import { useSchool } from "@/components/SchoolProvider";
 
 type Flash = { kind: "ok" | "bad" | "warn"; text: string } | null;
 const STATUS_LABEL: Record<string, string> = { present: "Present", late: "Late", absent: "Absent", leave: "Leave" };
@@ -13,6 +14,7 @@ const STATUS_LABEL: Record<string, string> = { present: "Present", late: "Late",
 // Daily attendance by QR scan: scan each student's code as they arrive and they are marked Present (or Late after the cut-off time).
 // Uses the same attendance records as the normal Attendance page, so reports and alerts keep working.
 export default function AttendanceScan({ classes, myClassIds, isAdmin }: { classes: any[]; myClassIds: string[]; isAdmin: boolean }) {
+  const school = useSchool();
   const [classId, setClassId] = useState(myClassIds[0] || "");
   const [roster, setRoster] = useState<{ students: any[]; records: Record<string, string> } | null>(null);
   const [flash, setFlash] = useState<Flash>(null);
@@ -46,7 +48,7 @@ export default function AttendanceScan({ classes, myClassIds, isAdmin }: { class
   }, [classId]);
 
   const absentLink = (s: any) =>
-    `https://wa.me/${waNumber(phones[s.id])}?text=${encodeURIComponent(`Assalam o Alaikum. ${s.full_name} (Roll ${s.roll_no}) was absent from school today. Please let us know the reason. Government Boys High School, Pilot, Dadu.`)}`;
+    `https://wa.me/${waNumber(phones[s.id])}?text=${encodeURIComponent(`Assalam o Alaikum. ${s.full_name} (Roll ${s.roll_no}) was absent from school today. Please let us know the reason. ${school.name}.`)}`;
 
   const onScan = useCallback(
     async (text: string): Promise<ScanResult> => {

@@ -2,6 +2,7 @@
 import QrCode from "@/components/QrCode";
 import SchoolLogo from "@/components/SchoolLogo";
 import { RESULT_STATUS_SHORT } from "@/lib/examHelpers";
+import { useSchool } from "@/components/SchoolProvider";
 
 export type RcStudent = {
   id: string;
@@ -63,7 +64,7 @@ export default function ReportCard({
   yearLabel,
   remark,
   includeExams,
-  school = "Government Boys High School, P.H. Pilot, Dadu",
+  school,
 }: {
   student: RcStudent;
   bands: RcBand[];
@@ -72,6 +73,8 @@ export default function ReportCard({
   includeExams?: string[];
   school?: string;
 }) {
+  const sc = useSchool();
+  const schoolName = school || sc.name;
   const allKeys = examKeysOf(student);
   const exams = includeExams ? allKeys.filter((k) => includeExams.includes(k)) : allKeys;
   const rows = student.results.filter((r) => exams.includes(examKey(r)));
@@ -130,7 +133,7 @@ export default function ReportCard({
     <div className={`report-card ${exams.length > 5 ? "rc-dense" : ""}`}>
       <div className="rc-head">
         <SchoolLogo size={72} hd className="rc-logo" />
-        <div className="rc-school">{school}</div>
+        <div className="rc-school">{schoolName}</div>
         <div className="rc-title">STUDENT REPORT CARD</div>
         {yearLabel && <div className="rc-year">Academic Year {yearLabel}</div>}
         {unpublished && <div className="rc-year" style={{ color: "#a13636", fontWeight: 700 }}>DRAFT: results not published yet</div>}
