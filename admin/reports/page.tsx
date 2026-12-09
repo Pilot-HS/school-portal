@@ -7,8 +7,8 @@ import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
 import { getGradeForPercentage } from "@/lib/grading";
 import SchoolLogo from "@/components/SchoolLogo";
+import { useSchool } from "@/components/SchoolProvider";
 
-const SCHOOL_NAME = "Government Boys High School, P.H. Pilot, Dadu";
 
 type ReportType = "report_card" | "attendance_summary" | "fee_summary";
 
@@ -69,9 +69,10 @@ export default function ReportsPage() {
 }
 
 function ReportHeader({ title }: { title: string }) {
+  const school = useSchool();
   return (
     <div style={{ marginBottom: "20px", borderBottom: "2px solid var(--ink)", paddingBottom: "12px" }}>
-      <h2 style={{ margin: 0 }}><SchoolLogo size={44} hd style={{ verticalAlign: "middle", marginRight: 10 }} />{SCHOOL_NAME}</h2>
+      <h2 style={{ margin: 0 }}><SchoolLogo size={44} hd style={{ verticalAlign: "middle", marginRight: 10 }} />{school.name}</h2>
       <p style={{ margin: "4px 0 0", color: "var(--muted)" }}>{title}</p>
     </div>
   );

@@ -6,12 +6,14 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import AdminLayout from "@/components/AdminLayout";
 import SchoolLogo from "@/components/SchoolLogo";
+import { useSchool } from "@/components/SchoolProvider";
 
 const CLASSES = Array.from({ length: 12 }, (_, i) => `Grade ${i + 1}`);
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"];
 const RELATIONSHIPS = ["Father", "Mother", "Grandfather", "Uncle", "Guardian", "Other"];
 
 export default function NewAdmissionApplicationPage() {
+  const school = useSchool();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [fullName, setFullName] = useState("");
@@ -91,7 +93,7 @@ export default function NewAdmissionApplicationPage() {
             Print / Save as PDF
           </button>
           <div style={{ borderBottom: "2px solid var(--ink)", paddingBottom: "12px", marginBottom: "16px" }}>
-            <h2 style={{ margin: 0 }}><SchoolLogo size={44} hd style={{ verticalAlign: "middle", marginRight: 10 }} />Government Boys High School, P.H. Pilot, Dadu</h2>
+            <h2 style={{ margin: 0 }}><SchoolLogo size={44} hd style={{ verticalAlign: "middle", marginRight: 10 }} />{school.name}</h2>
             <p style={{ margin: "4px 0 0", color: "var(--muted)" }}>Application Confirmation</p>
           </div>
           <table className="data-table">

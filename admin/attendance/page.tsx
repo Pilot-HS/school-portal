@@ -13,9 +13,9 @@ import HolidayManager from "@/components/HolidayManager";
 import { addDays } from "@/lib/attendanceStats";
 import { formatDate, localISODate } from "@/lib/teacherUi";
 import SchoolLogo from "@/components/SchoolLogo";
+import { useSchool } from "@/components/SchoolProvider";
 
 type Tab = "overview" | "register" | "alerts" | "holidays" | "settings";
-const SCHOOL = "Government Boys High School, P.H. Pilot, Dadu";
 
 async function api(path: string, method = "GET", body?: any) {
   const { data } = await supabase.auth.getSession();
@@ -39,6 +39,7 @@ const STATUS_PILL: Record<string, [string, string]> = {
 };
 
 export default function AdminAttendancePage() {
+  const { name: SCHOOL } = useSchool();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [fullName, setFullName] = useState("");

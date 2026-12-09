@@ -9,11 +9,12 @@ import AdminLayout from "@/components/AdminLayout";
 import { useAdmin } from "@/lib/useAdmin";
 import { dayName, fmtDate, fmtTimeRange } from "@/lib/examHelpers";
 import SchoolLogo from "@/components/SchoolLogo";
+import { useSchool } from "@/components/SchoolProvider";
 
 const classText = (c: any) => c?.name || [c?.grade, c?.section].filter(Boolean).join("-");
-const SCHOOL = "Government Boys High School, P.H. Pilot, Dadu";
 
 export default function DateSheetPage() {
+  const { name: SCHOOL } = useSchool();
   const params = useParams();
   const examId = params.id as string;
   const { loading: authLoading, fullName } = useAdmin();

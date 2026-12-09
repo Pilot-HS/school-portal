@@ -9,11 +9,13 @@ import { supabase } from "@/lib/supabaseClient";
 import AdminLayout from "@/components/AdminLayout";
 import { readSpreadsheet, toStudentRecords, StudentImportRecord } from "@/lib/readSpreadsheet";
 import SchoolLogo from "@/components/SchoolLogo";
+import { useSchool } from "@/components/SchoolProvider";
 
 type RowResult = { row: number; name: string; roll_no: string; class_name: string; status: "ok" | "error"; message?: string };
 type Summary = { total: number; ok: number; errors: number; imported: number };
 
 export default function ImportStudentsPage() {
+  const school = useSchool();
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const [ready, setReady] = useState(false);
@@ -337,7 +339,7 @@ export default function ImportStudentsPage() {
           {loginRows.map((c) => (
             <div className="slip" key={c.email}>
               <SchoolLogo size={32} hd className="slip-logo" />
-              <div className="slip-school">Government Boys High School, P.H. Pilot, Dadu</div>
+              <div className="slip-school">{school.name}</div>
               <div className="slip-role">{c.role === "parent" ? "Parent" : "Student"} Portal Login</div>
               <div className="slip-name">{c.name}</div>
               <div className="slip-line">{c.label}{c.roll ? ` · Roll ${c.roll}` : ""}</div>

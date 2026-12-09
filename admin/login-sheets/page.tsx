@@ -8,11 +8,13 @@ import { teacherApi } from "@/lib/teacherApi";
 import { useAdmin } from "@/lib/useAdmin";
 import { classLabel } from "@/lib/teacherUi";
 import SchoolLogo from "@/components/SchoolLogo";
+import { useSchool } from "@/components/SchoolProvider";
 
 type Row = { name: string; student: string; label: string; roll: string; role: string; email: string; login_id: string; password: string };
 
 // Print a class's login slips. Passwords cannot be read back, so this gives the chosen students NEW passwords.
 export default function LoginSheetsPage() {
+  const school = useSchool();
   const { loading, fullName } = useAdmin();
   const [classes, setClasses] = useState<any[]>([]);
   const [kind, setKind] = useState<"student" | "parent">("student");
@@ -166,7 +168,7 @@ export default function LoginSheetsPage() {
           {rows.map((c) => (
             <div className="slip" key={c.email + c.roll}>
               <SchoolLogo size={32} hd className="slip-logo" />
-              <div className="slip-school">Government Boys High School, P.H. Pilot, Dadu</div>
+              <div className="slip-school">{school.name}</div>
               <div className="slip-role">{c.role === "parent" ? "Parent" : "Student"} Portal Login</div>
               <div className="slip-name">{c.name}</div>
               <div className="slip-line">{c.label}{c.roll ? ` · Roll ${c.roll}` : ""}</div>

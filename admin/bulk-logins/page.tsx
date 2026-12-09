@@ -8,6 +8,7 @@ import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
 import { classLabel } from "@/lib/teacherUi";
 import SchoolLogo from "@/components/SchoolLogo";
+import { useSchool } from "@/components/SchoolProvider";
 
 type Created = { name: string; student: string; label: string; roll: string; role: string; email: string; login_id?: string; password: string };
 
@@ -25,6 +26,7 @@ async function api(body: any) {
 }
 
 export default function BulkLoginsPage() {
+  const school = useSchool();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [fullName, setFullName] = useState("");
@@ -200,7 +202,7 @@ export default function BulkLoginsPage() {
           {created.map((c) => (
             <div className="slip" key={c.email}>
               <SchoolLogo size={32} hd className="slip-logo" />
-              <div className="slip-school">Government Boys High School, P.H. Pilot, Dadu</div>
+              <div className="slip-school">{school.name}</div>
               <div className="slip-role">{KIND_LABEL[c.role]} Portal Login</div>
               <div className="slip-name">{c.name}</div>
               <div className="slip-line">{c.label}{c.roll ? ` · Roll ${c.roll}` : ""}</div>
