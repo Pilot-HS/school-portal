@@ -7,8 +7,8 @@ import { teacherApi } from "@/lib/teacherApi";
 import { addDays, dayInfos, DayInfo, monthChunks, STATUS_CODE, STATUS_LABEL, totalsFor } from "@/lib/attendanceStats";
 import { formatDate, localISODate } from "@/lib/teacherUi";
 import SchoolLogo from "@/components/SchoolLogo";
+import { useSchool } from "@/components/SchoolProvider";
 
-const SCHOOL = "Government Boys High School, P.H. Pilot, Dadu";
 const WEEKDAY = ["S", "M", "T", "W", "T", "F", "S"];
 const dayNumber = (d: string) => String(parseInt(d.slice(8), 10));
 const weekdayOf = (d: string) => WEEKDAY[new Date(`${d}T00:00:00Z`).getUTCDay()];
@@ -31,6 +31,7 @@ export default function AttendanceRegister({
   canEdit?: boolean;
   defaultClassId?: string;
 }) {
+  const { name: SCHOOL } = useSchool();
   const today = localISODate();
   const [classId, setClassId] = useState(defaultClassId || myClassIds[0] || "");
   const [from, setFrom] = useState(today.slice(0, 8) + "01");

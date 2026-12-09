@@ -5,11 +5,13 @@ import { Printer } from "lucide-react";
 import SchoolLogo from "@/components/SchoolLogo";
 import { teacherApi } from "@/lib/teacherApi";
 import { dayName, fmtDate, fmtTimeRange } from "@/lib/examHelpers";
+import { useSchool } from "@/components/SchoolProvider";
 
 type Sheet = { paper: any; students: any[] };
 
 // Printable blank marks sheets: class list with an empty box for the marks, for one paper or all papers of a class.
 export default function MarksSheetTool() {
+  const school = useSchool();
   const [exams, setExams] = useState<any[]>([]);
   const [examId, setExamId] = useState("");
   const [papers, setPapers] = useState<any[]>([]);
@@ -91,7 +93,7 @@ export default function MarksSheetTool() {
         <div className="marks-sheet" key={sh.paper.id}>
           <div className="ms-head">
             <SchoolLogo size={60} hd className="ms-logo" />
-            <div className="ms-school">Government Boys High School, P.H. Pilot, Dadu</div>
+            <div className="ms-school">{school.name}</div>
             <div className="ms-title">MARKS SHEET</div>
             <div>{sh.paper.exam_name}</div>
           </div>

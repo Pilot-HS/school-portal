@@ -2,6 +2,7 @@ import QrCode from "@/components/QrCode";
 import SchoolLogo from "@/components/SchoolLogo";
 import { fmtDate, fmtTimeRange } from "@/lib/examHelpers";
 import { studentQrUrl } from "@/lib/qr";
+import { useSchool } from "@/components/SchoolProvider";
 
 export type SlipPaper = { id: string; subject: string; exam_date: string | null; day: string; start_time: string | null; end_time: string | null; room: string };
 export type Slip = {
@@ -18,7 +19,7 @@ export default function ExamSlip({
   examName,
   term,
   yearLabel,
-  school = "Government Boys High School, P.H. Pilot, Dadu",
+  school,
 }: {
   slip: Slip;
   examName: string;
@@ -26,6 +27,8 @@ export default function ExamSlip({
   yearLabel?: string;
   school?: string;
 }) {
+  const sc = useSchool();
+  const schoolName = school || sc.name;
   const s = slip.student;
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const showRoom = slip.papers.some((p) => p.room);
@@ -34,7 +37,7 @@ export default function ExamSlip({
     <div className="exam-slip">
       <div className="es-head">
         <SchoolLogo size={64} hd className="es-logo" />
-        <div className="es-school">{school}</div>
+        <div className="es-school">{schoolName}</div>
         <div className="es-title">EXAM SLIP</div>
         <div className="es-sub">
           {examName}

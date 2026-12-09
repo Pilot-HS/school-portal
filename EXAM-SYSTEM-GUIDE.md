@@ -97,3 +97,10 @@ The same code is ignored for 6 seconds so it is not counted twice. The screen is
 ## School logo
 The logo is saved as `public/logo.png` (print size), `public/logo-192.png` (small) and `app/icon.png` + `app/apple-icon.png` (browser tab and home-screen icon). To change it later, replace these files with a new round, see-through PNG.
 It is on: the top bar of every portal, the login page, the school website header and footer, exam slips, report cards, marks sheets, date sheets, fee receipts, student ID cards, QR cards, login slips (bulk logins, reset and print, import), attendance registers and reports, MCQ papers, the admission confirmation, and the letterhead of printed lists (seating plan, duty roster, fee list, result analysis, login list). The public QR pages (student check and report-card check) show it too.
+
+## School name and logo (change it once, everywhere)
+- **Admin > Academics > School Name & Logo:** upload a new logo, and edit the full school name, the short name (top bar) and the tagline (login page).
+- They update at once on the top bar of every portal, the login/forgot/reset pages, the school website header and footer, the browser-tab icon, exam slips, report cards, receipts, ID cards, attendance sheets and reports, MCQ papers, printed list letterheads, login slips, QR check pages, and the WhatsApp message texts.
+- Logo tips: a round or square PNG with a REAL see-through background (a picture of a grey-and-white checkerboard is not see-through), at least 400 x 400 pixels, under 2 MB. "Use the original logo" brings back the one that came with the portal.
+- The uploaded logo is kept in a public Supabase storage folder named `school-assets` (made automatically the first time).
+- If the name field is left empty, the default name is used. On the school website, a name typed here replaces the website's own name; leave it empty to keep the website's.
