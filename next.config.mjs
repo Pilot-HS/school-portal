@@ -2,6 +2,10 @@
 const nextConfig = {
   reactStrictMode: true,
 
+  // Only .tsx/.jsx files define pages and routes. The server route files (route.ts) are therefore NOT separate
+  // functions; they are all served by the single file app/api/[...path]/route.tsx (free Vercel plan: 12 functions max).
+  pageExtensions: ["tsx", "jsx"],
+
   // The free Vercel plan allows only 12 server functions. Pages whose address contains an id or code
   // are served by plain static pages instead; the web address stays exactly the same.
   async rewrites() {
