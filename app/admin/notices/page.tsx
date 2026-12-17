@@ -6,14 +6,15 @@ import Link from "next/link";
 import { MessageCircle, Copy } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import AdminLayout from "@/components/AdminLayout";
+import { useSchool } from "@/components/SchoolProvider";
 
-const SCHOOL = "Government Boys High School, P.H. Pilot, Dadu";
 
-function shareText(n: any) {
-  return `📢 *${SCHOOL}*\n\n*${n.title}*${n.body ? `\n\n${n.body}` : ""}\n\n${new Date(n.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
+function shareText(n: any, school: string) {
+  return `📢 *${school}*\n\n*${n.title}*${n.body ? `\n\n${n.body}` : ""}\n\n${new Date(n.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
 }
 
 export default function NoticesListPage() {
+  const school = useSchool();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [fullName, setFullName] = useState("");
@@ -47,11 +48,11 @@ export default function NoticesListPage() {
 
   async function copy(n: any) {
     try {
-      await navigator.clipboard.writeText(shareText(n));
+      await navigator.clipboard.writeText(shareText(n, school.name));
       setCopied(n.id);
       setTimeout(() => setCopied(""), 2000);
     } catch {
-      window.prompt("Copy this text:", shareText(n));
+      window.prompt("Copy this text:", shareText(n, school.name));
     }
   }
 
@@ -82,7 +83,7 @@ export default function NoticesListPage() {
                   {n.body && <p style={{ margin: "8px 0 0", fontSize: "0.9rem", whiteSpace: "pre-wrap" }}>{n.body}</p>}
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <a className="btn btn-primary" style={{ background: "#25a244", borderColor: "#25a244" }} href={`https://wa.me/?text=${encodeURIComponent(shareText(n))}`} target="_blank" rel="noopener noreferrer">
+                  <a className="btn btn-primary" style={{ background: "#25a244", borderColor: "#25a244" }} href={`https://wa.me/?text=${encodeURIComponent(shareText(n, school.name))}`} target="_blank" rel="noopener noreferrer">
                     <MessageCircle size={15} /> WhatsApp
                   </a>
                   <button className="btn btn-outline" onClick={() => copy(n)}><Copy size={15} /> {copied === n.id ? "Copied" : "Copy"}</button>

@@ -25,6 +25,7 @@ import AdminLayout from "@/components/AdminLayout";
 import LineChart from "@/components/LineChart";
 import DonutChart from "@/components/DonutChart";
 import { localISODate, formatDate } from "@/lib/teacherUi";
+import { useSchool } from "@/components/SchoolProvider";
 
 function greeting() {
   const h = new Date().getHours();
@@ -36,6 +37,7 @@ function greeting() {
 type DayStat = { date: string; total: number; present: number };
 
 export default function AdminPage() {
+  const school = useSchool();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -236,7 +238,7 @@ export default function AdminPage() {
         <div className="t-hero-date">{todayLabel}</div>
         <h1>{greeting()}, {fullName}</h1>
         <div style={{ position: "relative", zIndex: 1 }}>
-          <span className="t-chip">Government Boys High School, P.H. Pilot, Dadu</span>
+          <span className="t-chip">{school.name}</span>
         </div>
       </div>
 

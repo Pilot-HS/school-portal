@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
+import { useSchool } from "@/components/SchoolProvider";
 
 export default function ResetPasswordPage() {
+  const school = useSchool();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [hasSession, setHasSession] = useState(false);
@@ -68,7 +70,7 @@ export default function ResetPasswordPage() {
       <div className="login-card">
         <h1 style={{ fontSize: "1.4rem", marginBottom: "4px" }}>Set a New Password</h1>
         <p style={{ fontSize: "0.87rem", color: "var(--muted)", marginBottom: "22px" }}>
-          Government Boys High School, P.H. Pilot, Dadu
+          {school.name}
         </p>
 
         {!hasSession ? (

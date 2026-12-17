@@ -7,8 +7,10 @@ import { waNumber } from "@/lib/examHelpers";
 import { useTeacher } from "@/components/TeacherShell";
 import ClassSelect from "@/components/ClassSelect";
 import { teacherApi } from "@/lib/teacherApi";
+import { useSchool } from "@/components/SchoolProvider";
 
 export default function StudentsPage() {
+  const school = useSchool();
   const { classes, myClassIds } = useTeacher();
   const [classId, setClassId] = useState(myClassIds[0] || "");
   const [students, setStudents] = useState<any[]>([]);
@@ -117,7 +119,7 @@ export default function StudentsPage() {
                         <a
                           className="btn btn-outline"
                           style={{ padding: "3px 9px", fontSize: "0.75rem" }}
-                          href={`https://wa.me/${waNumber(s.parent_phone)}?text=${encodeURIComponent(`Assalam o Alaikum. This is a message from the class teacher of ${s.full_name} (Government Boys High School, Pilot, Dadu).`)}`}
+                          href={`https://wa.me/${waNumber(s.parent_phone)}?text=${encodeURIComponent(`Assalam o Alaikum. This is a message from the class teacher of ${s.full_name} (${school.name}).`)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           title={s.parent_phone ? "WhatsApp the parent" : "No number saved: WhatsApp will ask you to choose a contact"}

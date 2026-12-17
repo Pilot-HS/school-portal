@@ -12,9 +12,10 @@ import AttendanceRegister from "@/components/AttendanceRegister";
 import HolidayManager from "@/components/HolidayManager";
 import { addDays } from "@/lib/attendanceStats";
 import { formatDate, localISODate } from "@/lib/teacherUi";
+import SchoolLogo from "@/components/SchoolLogo";
+import { useSchool } from "@/components/SchoolProvider";
 
 type Tab = "overview" | "register" | "alerts" | "holidays" | "settings";
-const SCHOOL = "Government Boys High School, P.H. Pilot, Dadu";
 
 async function api(path: string, method = "GET", body?: any) {
   const { data } = await supabase.auth.getSession();
@@ -38,6 +39,7 @@ const STATUS_PILL: Record<string, [string, string]> = {
 };
 
 export default function AdminAttendancePage() {
+  const { name: SCHOOL } = useSchool();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [fullName, setFullName] = useState("");
@@ -310,7 +312,7 @@ export default function AdminAttendancePage() {
           {alerts && (
             <div className="print-sheet">
               <div className="ar-head print-only">
-                <div className="ar-school">{SCHOOL}</div>
+                <div className="ar-school"><SchoolLogo size={44} hd style={{ verticalAlign: "middle", marginRight: 10 }} />{SCHOOL}</div>
                 <div className="ar-title">Attendance alerts — {formatDate(alerts.from)} to {formatDate(alerts.to)}</div>
               </div>
 

@@ -8,6 +8,7 @@ import { teacherApi } from "@/lib/teacherApi";
 import { useAdmin } from "@/lib/useAdmin";
 import { classLabel } from "@/lib/teacherUi";
 import { fmtDate } from "@/lib/examHelpers";
+import PrintHeader from "@/components/PrintHeader";
 
 // Admin only: login IDs and the passwords the system generated. A password the student chose is never shown.
 export default function LoginPasswordsPage() {
@@ -67,6 +68,7 @@ export default function LoginPasswordsPage() {
 
       {rows && rows.length > 0 && (
         <div className="portal-panel">
+          <PrintHeader title="Login list" />
           <div className="t-row-between no-print" style={{ flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
             <h2 style={{ margin: 0 }}>{rows.length} logins</h2>
             <div style={{ display: "flex", gap: 8 }}>

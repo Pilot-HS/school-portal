@@ -9,6 +9,7 @@ import { fetchClasses } from "@/lib/classes";
 import { studentQrUrl } from "@/lib/qr";
 import { teacherApi } from "@/lib/teacherApi";
 import { useAdmin } from "@/lib/useAdmin";
+import SchoolLogo from "@/components/SchoolLogo";
 
 const classText = (c: any) => c?.name || [c?.grade, c?.section].filter(Boolean).join("-");
 
@@ -102,6 +103,7 @@ export default function StudentQrPage() {
         <div className="qr-grid">
           {withQr.map((s) => (
             <div className="qr-card" key={s.id}>
+              <SchoolLogo size={34} hd className="qr-card-logo" />
               <div className="qr-card-school">Govt. Boys High School, Pilot, Dadu</div>
               {origin && <QrCode value={studentQrUrl(origin, s.qr_token)} size={110} />}
               <div className="qr-card-name">{s.full_name}</div>

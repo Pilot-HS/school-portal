@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/roleAuth";
+import { getSchool } from "@/lib/school";
 import { fetchAllRows } from "@/lib/fetchAll";
 import { classStandings, getPassPercentage, isPublished, signExam } from "@/lib/examServer";
 
@@ -49,7 +50,7 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     valid: true,
-    school: "Government Boys High School, P.H. Pilot, Dadu",
+    school: (await getSchool()).name,
     student: { full_name: student.full_name, roll_no: student.roll_no, class_name: className },
     all_genuine: checks.length > 0 && checks.every((c) => c.genuine),
     checks,

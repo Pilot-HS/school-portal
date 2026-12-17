@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
+import { useSchool } from "@/components/SchoolProvider";
 
 export default function ForgotPasswordPage() {
+  const school = useSchool();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -32,7 +34,7 @@ export default function ForgotPasswordPage() {
       <div className="login-card">
         <h1 style={{ fontSize: "1.4rem", marginBottom: "4px" }}>Reset Password</h1>
         <p style={{ fontSize: "0.87rem", color: "var(--muted)", marginBottom: "22px" }}>
-          Government Boys High School, P.H. Pilot, Dadu
+          {school.name}
         </p>
 
         {sent ? (

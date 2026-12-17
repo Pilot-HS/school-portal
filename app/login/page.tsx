@@ -1,11 +1,13 @@
 "use client";
 
 import { resolveLoginInput } from "@/lib/loginId";
+import SchoolLogo from "@/components/SchoolLogo";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, ClipboardCheck, BookOpen, Award } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
+import { useSchool } from "@/components/SchoolProvider";
 
 // Turns the technical sign-in error into a plain sentence that says what to do.
 function friendlyLoginError(err: any): string {
@@ -33,6 +35,7 @@ function friendlyLoginError(err: any): string {
 }
 
 export default function LoginPage() {
+  const school = useSchool();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -88,9 +91,9 @@ export default function LoginPage() {
     <div className="auth-page">
       <div className="auth-brand">
         <div style={{ position: "relative", zIndex: 1 }}>
-          <div className="auth-mark">G</div>
-          <h2>Government Boys High School, P.H. Pilot, Dadu</h2>
-          <p className="auth-tagline">Learning Today, Leading Tomorrow</p>
+          <SchoolLogo size={88} hd className="auth-logo" />
+          <h2>{school.name}</h2>
+          {school.tagline && <p className="auth-tagline">{school.tagline}</p>}
           <ul className="auth-points">
             <li>
               <span className="pt-icon"><ClipboardCheck size={17} /></span>

@@ -976,3 +976,24 @@ body:has(.site) .demo-banner { display: none; }
 .ms-sign div { flex: 1; }
 .ms-sign span { display: block; border-top: 1px solid #000; margin-bottom: 3px; }
 @media print { .marks-sheet { page-break-after: always; break-after: page; margin: 0 auto; } .marks-sheet:last-child { page-break-after: auto; break-after: auto; } }
+
+/* Teacher panel with the left-hand menu: the pages already have their own padding */
+.admin-content.t-content { padding: 0 0 40px; max-width: none; min-width: 0; }
+@media (max-width: 760px) { .admin-content.t-content { padding: 0 0 96px; } }
+.hall-row { flex-wrap: wrap; }
+
+/* School logo */
+.nav-logo { width: 38px; height: 38px; flex-shrink: 0; }
+.auth-logo { width: 88px; height: 88px; margin-bottom: 14px; display: block; }
+@media (max-width: 560px) { .auth-logo { width: 64px; height: 64px; } }
+.site .brand-logo { width: 46px; height: 46px; flex-shrink: 0; }
+.es-head, .rc-head, .ms-head { position: relative; }
+.es-logo, .rc-logo, .ms-logo { position: absolute; left: 0; top: 0; }
+.print-header { display: none; align-items: center; gap: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px; color: #000; }
+.print-header-school { font-size: 13pt; font-weight: 700; }
+.print-header-title { font-size: 11pt; font-weight: 700; letter-spacing: 1px; }
+.print-header-sub { font-size: 9pt; }
+@media print { .print-header { display: flex; } }
+.doc-logo-row { display: flex; align-items: center; gap: 10px; }
+.slip-logo { float: left; margin: 0 6px 2px 0; }
+.qr-card-logo { display: block; margin: 0 auto 1mm; }

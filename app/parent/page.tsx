@@ -6,7 +6,6 @@ import { GraduationCap } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import PortalNav from "@/components/PortalNav";
 import StudentView from "@/components/StudentView";
-import ChangePasswordPanel from "@/components/ChangePasswordPanel";
 
 export default function ParentPage() {
   const router = useRouter();
@@ -100,7 +99,6 @@ export default function ParentPage() {
             )}
 
             <StudentView key={child.id} student={child} audience="parents" />
-            <ChangePasswordPanel />
           </>
         )}
       </div>
