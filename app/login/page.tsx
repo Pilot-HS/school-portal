@@ -91,7 +91,6 @@ export default function LoginPage() {
     <div className="auth-page">
       <div className="auth-brand">
         <div style={{ position: "relative", zIndex: 1 }}>
-          <SchoolLogo size={88} hd className="auth-logo" />
           <h2>{school.name}</h2>
           {school.tagline && <p className="auth-tagline">{school.tagline}</p>}
           <ul className="auth-points">
@@ -113,6 +112,7 @@ export default function LoginPage() {
 
       <div className="auth-panel">
         <div className="auth-box">
+          <SchoolLogo size={84} hd className="auth-logo" />
           <h1>Welcome back</h1>
           <p className="auth-sub">Sign in to your school portal.</p>
 

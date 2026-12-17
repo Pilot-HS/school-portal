@@ -147,7 +147,7 @@ export default function StudentView({
       if (att.error || asg.error || res.error || fee.error || tt.error) {
         setLoadError("Some information couldn't be loaded. Please check your internet and try again.");
       }
-      await loadOverview();
+      void loadOverview(); // results with position and fee receipts fill in a moment later; the page is shown at once
       if (cancelled) return;
       setSlipExamId("");
       setSlipData(null);

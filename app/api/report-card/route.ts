@@ -78,11 +78,14 @@ export async function GET(request: Request) {
   const classIds = Array.from(new Set(students.map((s) => String(s.class_id)).filter(Boolean)));
   const shownExamIds = Array.from(new Set(results.map((r) => String(r.exam_id)).filter((x) => x && x !== "null" && x !== "undefined")));
   const standingBy: Record<string, Map<string, any>> = {};
-  for (const cid of classIds) {
-    for (const eid of shownExamIds) {
-      standingBy[`${cid}|${eid}`] = await classStandings(eid, cid, passPct);
-    }
-  }
+  // work out every class ranking at the same time
+  await Promise.all(
+    classIds.flatMap((cid) =>
+      shownExamIds.map(async (eid) => {
+        standingBy[`${cid}|${eid}`] = await classStandings(eid, cid, passPct);
+      })
+    )
+  );
   const attBy: Record<string, { present: number; late: number; absent: number; leave: number }> = {};
   attendance.forEach((a) => {
     const t = (attBy[a.student_id] = attBy[a.student_id] || { present: 0, late: 0, absent: 0, leave: 0 });

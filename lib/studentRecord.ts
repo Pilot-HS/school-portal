@@ -38,15 +38,14 @@ export async function buildExamOverview(studentId: string, classId: string | nul
 
   const passPct = await getPassPercentage();
   const out: any[] = [];
-  for (const g of Array.from(groups.values())) {
-    const published = !g.exam || isPublished(g.exam);
-    if (!published && !includeUnpublished) continue;
+  const visible = Array.from(groups.values()).filter((g) => !g.exam || isPublished(g.exam) || includeUnpublished);
+  // all class rankings are worked out at the same time
+  const standings = await Promise.all(
+    visible.map((g) => (g.exam && classId ? classStandings(String(g.exam.id), String(classId), passPct).then((m) => m.get(studentId) || null) : Promise.resolve(null)))
+  );
+  visible.forEach((g, i) => {
     const first = g.rows[0];
-    let standing: any = null;
-    if (g.exam && classId) {
-      const map = await classStandings(String(g.exam.id), String(classId), passPct);
-      standing = map.get(studentId) || null;
-    }
+    const standing: any = standings[i];
     out.push({
       exam_id: g.exam ? g.exam.id : null,
       name: g.exam?.name || first.exam_name || "Exam",
@@ -68,7 +67,7 @@ export async function buildExamOverview(studentId: string, classId: string | nul
         ? { total: standing.total, max: standing.max, pct: standing.pct, rank: standing.rank, of: standing.of, result: standing.result, failed: standing.failed }
         : null,
     });
-  }
+  });
   out.sort((a, b) => String(b.created_at || b.date || "").localeCompare(String(a.created_at || a.date || "")));
   return { pass_percentage: passPct, exams: out };
 }

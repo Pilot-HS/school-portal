@@ -25,13 +25,18 @@ export default function TeachersListPage() {
     const urls: Record<string, string> = {};
     await Promise.all(
       withPhotos.map(async (t) => {
-        const res = await fetch("/api/admin/get-signed-url", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ path: t.photo_path }),
-        });
-        const result = await res.json();
-        if (res.ok) urls[t.id] = result.url;
+        // a photo that cannot be loaded must never keep the whole page on "Loading"
+        try {
+          const res = await fetch("/api/admin/get-signed-url", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ path: t.photo_path }),
+          });
+          const result = await res.json();
+          if (res.ok) urls[t.id] = result.url;
+        } catch {
+          /* show the teacher without a photo */
+        }
       })
     );
     setPhotoUrls(urls);
@@ -55,7 +60,11 @@ export default function TeachersListPage() {
         return;
       }
       setFullName(profile.full_name);
-      await loadTeachers(session.access_token);
+      try {
+        await loadTeachers(session.access_token);
+      } catch {
+        /* the list is shown with whatever was loaded */
+      }
       setLoading(false);
     })();
   }, [router]);

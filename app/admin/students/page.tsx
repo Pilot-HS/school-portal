@@ -29,13 +29,18 @@ export default function StudentsListPage() {
     const urls: Record<string, string> = {};
     await Promise.all(
       withPhotos.map(async (s) => {
-        const res = await fetch("/api/admin/get-signed-url", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ path: s.photo_path }),
-        });
-        const result = await res.json();
-        if (res.ok) urls[s.id] = result.url;
+        // a photo that cannot be loaded must never keep the whole page on "Loading"
+        try {
+          const res = await fetch("/api/admin/get-signed-url", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ path: s.photo_path }),
+          });
+          const result = await res.json();
+          if (res.ok) urls[s.id] = result.url;
+        } catch {
+          /* show the student without a photo */
+        }
       })
     );
     setPhotoUrls(urls);
@@ -63,7 +68,11 @@ export default function StudentsListPage() {
       const { data: classData } = await fetchClasses();
       setClasses(classData || []);
 
-      await loadStudents(session.access_token);
+      try {
+        await loadStudents(session.access_token);
+      } catch {
+        /* the list is shown with whatever was loaded */
+      }
       setLoading(false);
     })();
   }, [router]);
