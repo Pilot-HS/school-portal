@@ -64,6 +64,14 @@ export async function POST(request: Request) {
     house,
   };
 
+  // Father name and blood group are only updated if the form included the field
+  if (formData.has("father_name")) {
+    updates.father_name = ((formData.get("father_name") as string) || "").trim() || null;
+  }
+  if (formData.has("blood_group")) {
+    updates.blood_group = ((formData.get("blood_group") as string) || "").trim() || null;
+  }
+
   // Academic year is optional and only updated if the form included the field
   if (formData.has("academic_year_id")) {
     updates.academic_year_id = (formData.get("academic_year_id") as string) || null;

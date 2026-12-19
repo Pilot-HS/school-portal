@@ -193,6 +193,24 @@ export default function EditStudentPage() {
             <input id="date_of_birth" name="date_of_birth" type="date" defaultValue={student.date_of_birth || ""} />
           </div>
           <div className="form-field">
+            <label htmlFor="father_name">Father&apos;s name</label>
+            <input id="father_name" name="father_name" defaultValue={student.father_name || ""} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="blood_group">Blood group</label>
+            <select id="blood_group" name="blood_group" defaultValue={student.blood_group || ""}>
+              <option value="">Not recorded</option>
+              <option>A+</option>
+              <option>A-</option>
+              <option>B+</option>
+              <option>B-</option>
+              <option>AB+</option>
+              <option>AB-</option>
+              <option>O+</option>
+              <option>O-</option>
+            </select>
+          </div>
+          <div className="form-field">
             <label htmlFor="photo">Replace photograph (optional)</label>
             <input id="photo" name="photo" type="file" accept="image/jpeg,image/png" />
           </div>

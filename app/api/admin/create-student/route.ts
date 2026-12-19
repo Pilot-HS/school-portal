@@ -20,6 +20,8 @@ export async function POST(request: Request) {
   const gr_number = (formData.get("gr_number") as string) || null;
   const date_of_birth = (formData.get("date_of_birth") as string) || null;
   const house = (formData.get("house") as string) || null;
+  const father_name = ((formData.get("father_name") as string) || "").trim() || null;
+  const blood_group = ((formData.get("blood_group") as string) || "").trim() || null;
 
   if (!full_name || !roll_no || !class_id) {
     return NextResponse.json({ error: "Name, roll number, and class are required" }, { status: 400 });
@@ -65,6 +67,8 @@ export async function POST(request: Request) {
       date_of_birth,
       photo_path: photoPath,
       house,
+      father_name,
+      blood_group,
     })
     .select()
     .single();
