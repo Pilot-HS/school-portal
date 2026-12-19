@@ -7,6 +7,16 @@ import { classLabelOf, optionalAuth, ownsStudent } from "@/lib/examServer";
 import { buildExamOverview, buildFeeOverview, buildSchedule } from "@/lib/studentRecord";
 
 
+// The ID the student types on the login page (the GR number when the login was made from it, otherwise the full login email).
+async function studentLoginId(profileId: string | null): Promise<string | null> {
+  if (!profileId) return null;
+  const { data } = await supabaseAdmin.auth.admin.getUserById(profileId);
+  const email = data?.user?.email || "";
+  if (!email) return null;
+  const m = /^gr(\d+)@student\.gbhspilotdadu\.local$/i.exec(email);
+  return m ? m[1] : email;
+}
+
 // What a scanned student QR shows depends on who scans it:
 //  - nobody logged in .......... only "valid student of the school"
 //  - admin ..................... the full record
@@ -32,7 +42,9 @@ export async function GET(request: Request) {
     else if (auth.role === "teacher") level = (await canAccessClass(auth, student.class_id)) ? "full" : "basic";
     else if (ownsStudent(auth, student)) level = "full";
   }
-  if (level === "public") return NextResponse.json({ valid: true, level, school: SCHOOL, logged_in: !!auth });
+  if (level === "public") {
+    return NextResponse.json({ valid: true, level, school: SCHOOL, logged_in: !!auth, login_id: auth ? null : await studentLoginId(student.profile_id) });
+  }
 
   let photoUrl = "";
   if (student.photo_path) {

@@ -2,7 +2,7 @@
 
 import { resolveLoginInput } from "@/lib/loginId";
 import SchoolLogo from "@/components/SchoolLogo";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, ClipboardCheck, BookOpen, Award } from "lucide-react";
@@ -42,6 +42,18 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [idFromCard, setIdFromCard] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
+
+  // Opened from the QR code on a student ID card: the student's ID is already filled in
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (id) {
+      setEmail(id.trim().slice(0, 120));
+      setIdFromCard(true);
+      passwordRef.current?.focus();
+    }
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -128,6 +140,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
+              {idFromCard && <p className="form-note" style={{ margin: "6px 0 0" }}>Your ID is filled in. Type your password to log in.</p>}
             </div>
             <div className="form-field">
               <label htmlFor="password">Password</label>
@@ -138,6 +151,7 @@ export default function LoginPage() {
                   required
                   autoComplete="current-password"
                   placeholder="Your password"
+                  ref={passwordRef}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />

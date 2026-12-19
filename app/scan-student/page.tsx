@@ -26,7 +26,10 @@ export default function ScanPage() {
         const res = await fetch(`/api/qr/lookup?token=${encodeURIComponent(token)}`, { headers, cache: "no-store" });
         const d = await res.json();
         if (!res.ok) setError(d.error || "This QR code is not valid.");
-        else setData(d);
+        else if (d.level === "public" && !s.session && d.login_id) {
+          // nobody is logged in: open the login page with this student's ID already filled in
+          window.location.replace(`/login?id=${encodeURIComponent(d.login_id)}`);
+        } else setData(d);
       } catch {
         setError("Could not open this QR code. Check your internet and try again.");
       }
