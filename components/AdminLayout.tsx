@@ -35,6 +35,7 @@ import {
   MoreHorizontal,
   Globe,
   Download,
+  Package,
   X,
 } from "lucide-react";
 import PortalNav from "@/components/PortalNav";
@@ -93,6 +94,7 @@ const GROUPS: { title: string | null; items: NavItem[] }[] = [
       { key: "fees", href: "/admin/fees", label: "Fees", icon: Wallet },
       { key: "notices", href: "/admin/notices", label: "Notices", icon: Megaphone },
       { key: "reports", href: "/admin/reports", label: "Reports", icon: FileBarChart },
+      { key: "inventory", href: "/admin/inventory", label: "Inventory", icon: Package, extra: true },
       { key: "accounts", href: "/admin/create-user", label: "Accounts", icon: UserPlus },
       { key: "bulk-logins", href: "/admin/bulk-logins", label: "Bulk Logins", icon: UserPlus, extra: true },
       { key: "login-sheets", href: "/admin/login-sheets", label: "Reset & Print Logins", icon: KeyRound, extra: true },
