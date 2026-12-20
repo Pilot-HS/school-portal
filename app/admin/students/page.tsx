@@ -6,6 +6,19 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { fetchClasses } from "@/lib/classes";
 import AdminLayout from "@/components/AdminLayout";
+import { formatCardDate } from "@/lib/idCard";
+
+// The papers a student file should have, shown as one small badge in the list
+const DOCUMENTS: { key: string; label: string }[] = [
+  { key: "bform_image_path", label: "B-Form" },
+  { key: "father_cnic_front_path", label: "Father CNIC front" },
+  { key: "father_cnic_back_path", label: "Father CNIC back" },
+  { key: "last_school_certificate_path", label: "Last school certificate" },
+];
+
+function missingDocuments(s: any): string[] {
+  return DOCUMENTS.filter((d) => !s[d.key]).map((d) => d.label);
+}
 
 export default function StudentsListPage() {
   const router = useRouter();
@@ -13,6 +26,7 @@ export default function StudentsListPage() {
   const [fullName, setFullName] = useState("");
   const [students, setStudents] = useState<any[]>([]);
   const [classes, setClasses] = useState<any[]>([]);
+  const [yearLabels, setYearLabels] = useState<Record<string, string>>({});
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
@@ -69,6 +83,15 @@ export default function StudentsListPage() {
       setClasses(classData || []);
 
       try {
+        const { data: yearData } = await supabase.from("academic_years").select("id, label");
+        const labels: Record<string, string> = {};
+        for (const y of yearData || []) labels[y.id] = y.label;
+        setYearLabels(labels);
+      } catch {
+        /* the year column just shows a dash */
+      }
+
+      try {
         await loadStudents(session.access_token);
       } catch {
         /* the list is shown with whatever was loaded */
@@ -98,13 +121,19 @@ export default function StudentsListPage() {
   }
 
   function exportToCsv() {
-    const headers = ["Name", "GR Number", "Roll No", "Class", "House", "Status"];
+    const headers = ["Name", "Father Name", "GR Number", "Roll No", "Class", "Date of Birth", "Blood Group", "Parent Phone", "House", "Academic Year", "Missing Documents", "Status"];
     const rows = filtered.map((s) => [
       s.full_name,
+      s.father_name || "",
       s.gr_number || "",
       s.roll_no,
       s.classes?.name || "",
+      formatCardDate(s.date_of_birth),
+      s.blood_group || "",
+      s.parent_phone || "",
       s.house || "",
+      (s.academic_year_id && yearLabels[s.academic_year_id]) || "",
+      missingDocuments(s).join(" / "),
       s.is_active !== false ? "Active" : "Inactive",
     ]);
     const csvContent = [headers, ...rows]
@@ -126,7 +155,10 @@ export default function StudentsListPage() {
     if (statusFilter === "active" && !isActive) return false;
     if (statusFilter === "inactive" && isActive) return false;
     if (classFilter !== "all" && s.class_id !== classFilter) return false;
-    if (searchText && !s.full_name.toLowerCase().includes(searchText.toLowerCase())) return false;
+    if (searchText) {
+      const haystack = `${s.full_name} ${s.father_name || ""} ${s.gr_number || ""} ${s.roll_no || ""} ${s.parent_phone || ""}`.toLowerCase();
+      if (!haystack.includes(searchText.trim().toLowerCase())) return false;
+    }
     return true;
   });
 
@@ -151,10 +183,10 @@ export default function StudentsListPage() {
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
             <input
               type="text"
-              placeholder="Search by name&hellip;"
+              placeholder="Search name, father, GR no, phone&hellip;"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              style={{ minWidth: "200px" }}
+              style={{ minWidth: "260px" }}
             />
             <select value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
               <option value="all">All Classes</option>
@@ -170,8 +202,10 @@ export default function StudentsListPage() {
         </div>
 
         {filtered.length === 0 ? <p>No students match this view.</p> : (
+          <div className="stu-table-wrap">
+          <style>{`.stu-table-wrap { overflow-x: auto; } .stu-table-wrap th, .stu-table-wrap td { white-space: nowrap; } @media (min-width: 700px) { .stu-table-wrap th:last-child, .stu-table-wrap td:last-child { position: sticky; right: 0; background: #fff; box-shadow: -8px 0 8px -8px rgba(0, 0, 0, 0.18); } }`}</style>
           <table className="data-table">
-            <thead><tr><th></th><th>Name</th><th>GR No.</th><th>Roll No.</th><th>Class</th><th>House</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th></th><th>Name</th><th>Father&apos;s Name</th><th>GR No.</th><th>Roll No.</th><th>Class</th><th>Date of Birth</th><th>Blood Group</th><th>Parent Phone</th><th>House</th><th>Academic Year</th><th>Documents</th><th>Status</th><th></th></tr></thead>
             <tbody>
               {filtered.map((s) => {
                 const isActive = s.is_active !== false;
@@ -185,12 +219,27 @@ export default function StudentsListPage() {
                       )}
                     </td>
                     <td>{s.full_name}</td>
+                    <td>{s.father_name || "\u2014"}</td>
                     <td>{s.gr_number || "\u2014"}</td>
                     <td>{s.roll_no}</td>
                     <td>{s.classes?.name || "\u2014"}</td>
+                    <td>{formatCardDate(s.date_of_birth) || "\u2014"}</td>
+                    <td>{s.blood_group || "\u2014"}</td>
+                    <td>{s.parent_phone || "\u2014"}</td>
                     <td>{s.house || "\u2014"}</td>
+                    <td>{(s.academic_year_id && yearLabels[s.academic_year_id]) || "\u2014"}</td>
+                    <td>
+                      {missingDocuments(s).length === 0 ? (
+                        <span className="pill pill-green">Complete</span>
+                      ) : (
+                        <span className="pill pill-amber" title={`Missing: ${missingDocuments(s).join(", ")}`}>
+                          {DOCUMENTS.length - missingDocuments(s).length} of {DOCUMENTS.length}
+                        </span>
+                      )}
+                    </td>
                     <td><span className={`pill ${isActive ? "pill-green" : "pill-red"}`}>{isActive ? "Active" : "Inactive"}</span></td>
-                    <td style={{ display: "flex", gap: "6px" }}>
+                    <td>
+                      <div style={{ display: "flex", gap: "6px" }}>
                       <Link href={`/admin/students/${s.id}/edit`} className="btn btn-outline" style={{ padding: "4px 10px", fontSize: "0.78rem" }}>Edit</Link>
                       <Link href={`/admin/students/${s.id}/id-card`} className="btn btn-outline" style={{ padding: "4px 10px", fontSize: "0.78rem" }}>ID Card</Link>
                       <button
@@ -201,12 +250,14 @@ export default function StudentsListPage() {
                       >
                         {togglingId === s.id ? "…" : isActive ? "Deactivate" : "Activate"}
                       </button>
+                      </div>
                     </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </AdminLayout>
