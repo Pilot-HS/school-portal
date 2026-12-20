@@ -76,6 +76,7 @@ const ROUTES: Record<string, () => Promise<any>> = {
   "admin/update-admission-application": () => import("../admin/update-admission-application/route"),
   "admin/update-admission-status": () => import("../admin/update-admission-status/route"),
   "admin/update-custom-field": () => import("../admin/update-custom-field/route"),
+  "admin/update-card-details": () => import("../admin/update-card-details/route"),
   "admin/update-exam-subject": () => import("../admin/update-exam-subject/route"),
   "admin/update-fee-status": () => import("../admin/update-fee-status/route"),
   "admin/update-student": () => import("../admin/update-student/route"),
