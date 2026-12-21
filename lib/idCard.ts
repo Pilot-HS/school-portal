@@ -2,6 +2,8 @@
 // Card colour follows the class section: A green, B blue, C yellow, D purple.
 // The four background pictures live in public/id-card/ (card-a.jpg ... card-d.jpg).
 // To change the design or the academic year, replace those four pictures with the same file names.
+// Each template has its own header, so every theme says where the school logo goes (in 1% of the card width)
+// and where the photo starts and how tall it is.
 
 export type CardTheme = {
   section: string;
@@ -10,14 +12,16 @@ export type CardTheme = {
   gold: string;
   ink: string;
   backTop: string;
-  frontShift: string;
+  photoTop: string;
+  photoHeight: string;
+  logo: { left: number; top: number; size: number };
 };
 
 const THEMES: Record<string, CardTheme> = {
-  A: { section: "A", image: "/id-card/card-a.jpg", primary: "#1c5336", gold: "#c9a23f", ink: "#1c5336", backTop: "38%", frontShift: "0%" },
-  B: { section: "B", image: "/id-card/card-b.jpg", primary: "#1b3a69", gold: "#c9a23f", ink: "#1b3a69", backTop: "33.8%", frontShift: "0%" },
-  C: { section: "C", image: "/id-card/card-c.jpg", primary: "#b07a00", gold: "#e0a812", ink: "#5a3f00", backTop: "33.8%", frontShift: "0%" },
-  D: { section: "D", image: "/id-card/card-d.jpg", primary: "#4c2872", gold: "#c9a23f", ink: "#4c2872", backTop: "40.2%", frontShift: "1.6%" },
+  A: { section: "A", image: "/id-card/card-a.jpg", primary: "#1c5336", gold: "#c9a23f", ink: "#1c5336", backTop: "38%", photoTop: "38.8%", photoHeight: "37.4%", logo: { left: 4.1, top: 4.7, size: 23.6 } },
+  B: { section: "B", image: "/id-card/card-b.jpg", primary: "#1b3a69", gold: "#c9a23f", ink: "#1b3a69", backTop: "33.8%", photoTop: "35.5%", photoHeight: "40.7%", logo: { left: 4.3, top: 5.0, size: 28.4 } },
+  C: { section: "C", image: "/id-card/card-c.jpg", primary: "#b07a00", gold: "#e0a812", ink: "#5a3f00", backTop: "33.8%", photoTop: "35.5%", photoHeight: "40.7%", logo: { left: 4.3, top: 5.0, size: 28.4 } },
+  D: { section: "D", image: "/id-card/card-d.jpg", primary: "#4c2872", gold: "#c9a23f", ink: "#4c2872", backTop: "40.2%", photoTop: "40.8%", photoHeight: "35.4%", logo: { left: 4.4, top: 5.0, size: 24.8 } },
 };
 
 export function hasCardTheme(section?: string | null): boolean {

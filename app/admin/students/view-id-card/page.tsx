@@ -8,6 +8,7 @@ import QRCode from "qrcode";
 import { supabase } from "@/lib/supabaseClient";
 import AdminLayout from "@/components/AdminLayout";
 import { studentQrUrl } from "@/lib/qr";
+import { useSchool } from "@/components/SchoolProvider";
 import {
   BLOOD_GROUPS,
   CARD_FIELD_LABELS,
@@ -28,12 +29,15 @@ const CARD_CSS = `
 .idc-sheet { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
 .idc-card { position: relative; width: 320px; max-width: 100%; aspect-ratio: 2 / 3; container-type: inline-size; overflow: hidden; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.18); background: #fff; font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #1d1d1d; }
 .idc-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: fill; }
-.idc-photo-outer { position: absolute; left: 30%; width: 40%; top: calc(39.5% + var(--idc-fs, 0%)); height: 32%; box-sizing: border-box; border: 0.5cqw solid var(--idc-gold); border-radius: 3.2cqw; padding: 0.9cqw; background: #fff; }
+.idc-logo { position: absolute; border-radius: 50%; background: #fff; box-sizing: border-box; padding: 1.2cqw; border: 0.7cqw solid var(--idc-gold); box-shadow: 0 0.6cqw 1.6cqw rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; }
+.idc-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.idc-photo-outer { position: absolute; left: 24%; width: 52%; top: var(--idc-pt); height: var(--idc-ph); box-sizing: border-box; border: 0.5cqw solid var(--idc-gold); border-radius: 3.2cqw; padding: 0.9cqw; background: #fff; }
 .idc-photo-inner { width: 100%; height: 100%; box-sizing: border-box; border: 1.3cqw solid var(--idc-primary); border-radius: 2.2cqw; overflow: hidden; background: #eef1ee; display: flex; align-items: center; justify-content: center; }
 .idc-photo-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .idc-nophoto { font-size: 3cqw; color: #6b7a71; text-align: center; }
-.idc-name { position: absolute; left: 4%; right: 4%; top: calc(74.4% + var(--idc-fs, 0%)); text-align: center; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--idc-ink); line-height: 1.12; }
-.idc-classline { position: absolute; left: 0; right: 0; top: calc(82.6% + var(--idc-fs, 0%)); text-align: center; font-size: 3.9cqw; color: #1d1d1d; }
+.idc-fronttext { position: absolute; left: 4%; right: 4%; top: 77.6%; display: flex; flex-direction: column; align-items: center; gap: 1.6cqw; }
+.idc-name { text-align: center; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--idc-ink); line-height: 1.12; }
+.idc-classline { text-align: center; font-size: 3.9cqw; color: #1d1d1d; }
 .idc-classline b { font-weight: 800; }
 .idc-sep { margin: 0 2.2cqw; color: #888; }
 .idc-back { position: absolute; left: 0; right: 0; bottom: 6.6%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
@@ -43,12 +47,15 @@ const CARD_CSS = `
 .idc-help-title span { display: inline-block; border-bottom: 0.35cqw solid var(--idc-primary); padding-bottom: 0.8cqw; }
 .idc-bullets { width: 84%; box-sizing: border-box; margin: 0; padding-left: 4.5cqw; font-size: 2.8cqw; line-height: 1.25; color: #222; }
 .idc-bullets li { margin-bottom: 0.7cqw; }
-.idc-found { width: 74%; box-sizing: border-box; padding: 1.1cqw 1.5cqw; border: 0.5cqw solid var(--idc-primary); border-radius: 2.4cqw; background: #fff; text-align: center; font-size: 2.4cqw; line-height: 1.3; }
-.idc-found strong { display: block; font-size: 2.6cqw; white-space: nowrap; font-weight: 800; }
-.idc-qr { width: 20.5%; box-sizing: border-box; padding: 1.2cqw; border: 0.5cqw solid var(--idc-primary); border-radius: 2.4cqw; background: #fff; text-align: center; }
+.idc-bottom { width: 92%; display: flex; align-items: center; gap: 3cqw; }
+.idc-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2.4cqw; }
+.idc-found { box-sizing: border-box; padding: 1.4cqw 1.6cqw; border: 0.5cqw solid var(--idc-primary); border-radius: 2.4cqw; background: #fff; text-align: center; font-size: 2.3cqw; line-height: 1.3; }
+.idc-found strong { display: block; font-size: 2.5cqw; font-weight: 800; margin-bottom: 0.4cqw; }
+.idc-qr { width: 31cqw; flex-shrink: 0; box-sizing: border-box; padding: 1.2cqw; border: 0.5cqw solid var(--idc-primary); border-radius: 2.4cqw; background: #fff; text-align: center; }
 .idc-qr img { width: 100%; display: block; }
-.idc-qr span { display: block; margin: 1.3cqw -1.2cqw 0; white-space: nowrap; font-size: 1.5cqw; font-weight: 800; line-height: 1.2; }
-.idc-emergency { text-align: center; font-size: 2.5cqw; font-weight: 600; color: #222; }
+.idc-qr span { display: block; margin: 1.3cqw -1cqw 0; white-space: nowrap; font-size: 1.8cqw; font-weight: 800; line-height: 1.2; }
+.idc-emergency { text-align: center; font-size: 2.4cqw; font-weight: 600; color: #222; line-height: 1.3; }
+.idc-emergency b { display: block; font-size: 3cqw; font-weight: 800; }
 @page { size: A4; margin: 10mm; }
 @media print {
   .idc-sheet { flex-wrap: nowrap; gap: 6mm; }
@@ -58,6 +65,8 @@ const CARD_CSS = `
 
 export default function StudentIdCardPage() {
   const router = useRouter();
+  const school = useSchool();
+  const logoSrc = school.logoUrl || "/logo.png";
   const params = useParams();
   const studentId = params.id as string;
 
@@ -229,7 +238,8 @@ export default function StudentIdCardPage() {
     "--idc-primary": theme.primary,
     "--idc-gold": theme.gold,
     "--idc-ink": theme.ink,
-    "--idc-fs": theme.frontShift,
+    "--idc-pt": theme.photoTop,
+    "--idc-ph": theme.photoHeight,
   } as React.CSSProperties;
   const nameLength = String(student.full_name || "").length;
   const nameSize = nameLength > 30 ? 4.2 : nameLength > 24 ? 4.8 : nameLength > 18 ? 5.6 : 6.4;
@@ -259,6 +269,10 @@ export default function StudentIdCardPage() {
         <div className="idc-card" style={cardVars}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="idc-bg" src={theme.image} alt="" />
+          <div className="idc-logo" style={{ left: `${theme.logo.left}cqw`, top: `${theme.logo.top}cqw`, width: `${theme.logo.size}cqw`, height: `${theme.logo.size}cqw` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logoSrc} alt="School logo" />
+          </div>
           <div className="idc-photo-outer">
             <div className="idc-photo-inner">
               {photoUrl ? (
@@ -269,17 +283,23 @@ export default function StudentIdCardPage() {
               )}
             </div>
           </div>
-          <div className="idc-name" style={{ fontSize: `${nameSize}cqw` }}>{student.full_name}</div>
-          <div className="idc-classline">
-            Roll No: <b>{student.roll_no || "\u2014"}</b>
-            <span className="idc-sep">|</span>
-            Class: <b>{classLabel(student.classes?.grade, section)}</b>
+          <div className="idc-fronttext">
+            <div className="idc-name" style={{ fontSize: `${nameSize}cqw` }}>{student.full_name}</div>
+            <div className="idc-classline">
+              Roll No: <b>{student.roll_no || "\u2014"}</b>
+              <span className="idc-sep">|</span>
+              Class: <b>{classLabel(student.classes?.grade, section)}</b>
+            </div>
           </div>
         </div>
 
         <div className="idc-card" style={cardVars}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="idc-bg" src={theme.image} alt="" />
+          <div className="idc-logo" style={{ left: `${theme.logo.left}cqw`, top: `${theme.logo.top}cqw`, width: `${theme.logo.size}cqw`, height: `${theme.logo.size}cqw` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logoSrc} alt="School logo" />
+          </div>
           <div className="idc-back" style={{ top: theme.backTop }}>
             <div className="idc-details">
               <div>Father Name: {student.father_name || "\u2014"}</div>
@@ -292,18 +312,25 @@ export default function StudentIdCardPage() {
               <li>Use this card for daily attendance, library books, lab entry, and exam hall check-in.</li>
               <li>Keep it with you during school hours and visit the office if lost or damaged.</li>
             </ul>
-            <div className="idc-found">
-              <strong>IF FOUND PLEASE RETURN TO SCHOOL OFFICE</strong>
-              {SCHOOL_ADDRESS}
+            <div className="idc-bottom">
+              <div className="idc-qr">
+                {qrSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={qrSrc} alt="QR code" />
+                ) : null}
+                <span>SCAN FOR ATTENDANCE,<br />LIBRARY &amp; PORTAL</span>
+              </div>
+              <div className="idc-side">
+                <div className="idc-found">
+                  <strong>IF FOUND PLEASE RETURN TO SCHOOL OFFICE</strong>
+                  {SCHOOL_ADDRESS}
+                </div>
+                <div className="idc-emergency">
+                  EMERGENCY CONTACT:
+                  <b>{SCHOOL_PHONE}</b>
+                </div>
+              </div>
             </div>
-            <div className="idc-qr">
-              {qrSrc ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={qrSrc} alt="QR code" />
-              ) : null}
-              <span>SCAN FOR ATTENDANCE,<br />LIBRARY &amp; PORTAL</span>
-            </div>
-            <div className="idc-emergency">EMERGENCY CONTACT: {SCHOOL_PHONE}</div>
           </div>
         </div>
       </div>
