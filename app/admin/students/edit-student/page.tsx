@@ -208,6 +208,7 @@ export default function EditStudentPage() {
               <option>AB-</option>
               <option>O+</option>
               <option>O-</option>
+              <option value="-">Not known (-)</option>
             </select>
           </div>
           <div className="form-field">

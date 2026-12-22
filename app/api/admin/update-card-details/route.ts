@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/adminAuth";
 import { supabaseAdmin, uploadIfPresent } from "@/lib/admissionShared";
-import { BLOOD_GROUPS } from "@/lib/idCard";
+import { BLOOD_GROUPS, BLOOD_UNKNOWN } from "@/lib/idCard";
 
 function text(formData: FormData, key: string): string | null {
   const value = formData.get(key);
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
 
   const blood_group = text(formData, "blood_group");
   if (blood_group) {
-    if (!BLOOD_GROUPS.includes(blood_group)) {
+    if (!BLOOD_GROUPS.includes(blood_group) && blood_group !== BLOOD_UNKNOWN) {
       return NextResponse.json({ error: "Choose a valid blood group" }, { status: 400 });
     }
     updates.blood_group = blood_group;

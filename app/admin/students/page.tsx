@@ -172,6 +172,7 @@ export default function StudentsListPage() {
           <Link href="/admin/houses" className="btn btn-outline">Houses</Link>
           <Link href="/admin/students/qr-codes" className="btn btn-outline">QR Codes</Link>
           <Link href="/admin/students/birthdays" className="btn btn-outline">Birthdays</Link>
+          <Link href="/admin/students/print-cards" className="btn btn-outline">Print ID Cards</Link>
           <Link href="/admin/students/promote" className="btn btn-outline">Promote Students</Link>
           <Link href="/admin/students/import" className="btn btn-outline">Import from File</Link>
           <Link href="/admin/students/new" className="btn btn-primary">Add Student</Link>
@@ -224,7 +225,7 @@ export default function StudentsListPage() {
                     <td>{s.roll_no}</td>
                     <td>{s.classes?.name || "\u2014"}</td>
                     <td>{formatCardDate(s.date_of_birth) || "\u2014"}</td>
-                    <td>{s.blood_group || "\u2014"}</td>
+                    <td>{s.blood_group && s.blood_group !== "-" ? s.blood_group : "\u2014"}</td>
                     <td>{s.parent_phone || "\u2014"}</td>
                     <td>{s.house || "\u2014"}</td>
                     <td>{(s.academic_year_id && yearLabels[s.academic_year_id]) || "\u2014"}</td>

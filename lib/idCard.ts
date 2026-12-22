@@ -37,6 +37,9 @@ export const SCHOOL_ADDRESS = "Government P.H. Pilot High School, Dadu, Sindh";
 
 export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
+// Saved when the blood group is not known. It counts as filled in, so it never blocks a card.
+export const BLOOD_UNKNOWN = "-";
+
 export function ordinal(grade: string | number | null | undefined): string {
   const raw = String(grade ?? "").trim();
   if (!/^\d+$/.test(raw)) return raw.toUpperCase();
@@ -59,6 +62,7 @@ export function formatCardDate(iso?: string | null): string {
 }
 
 export function bloodLabel(group?: string | null): string {
+  if (String(group || "").trim() === BLOOD_UNKNOWN) return "\u2014";
   const m = /^(AB|A|B|O)([+-])$/.exec(String(group || "").trim().toUpperCase());
   return m ? `${m[1]} ${m[2]}ve` : String(group || "");
 }
