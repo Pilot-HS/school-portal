@@ -7,7 +7,7 @@ import AdminLayout from "@/components/AdminLayout";
 import { useAdmin } from "@/lib/useAdmin";
 import { supabase } from "@/lib/supabaseClient";
 import { fetchClasses } from "@/lib/classes";
-import { studentQrUrl } from "@/lib/qr";
+import { studentQrUrl, portalOrigin } from "@/lib/qr";
 import { useSchool } from "@/components/SchoolProvider";
 import { ID_CARD_CSS, IdCardBack, IdCardFront } from "@/components/StudentIdCard";
 import { BLOOD_GROUPS, BLOOD_UNKNOWN, CARD_FIELD_LABELS, missingCardFields } from "@/lib/idCard";
@@ -168,7 +168,7 @@ export default function PrintCardsPage() {
         runPool(needQr, 8, async (s) => {
           let url = "";
           try {
-            url = await QRCode.toDataURL(studentQrUrl(window.location.origin, s.qr_token), { margin: 1, width: 480, errorCorrectionLevel: "M" });
+            url = await QRCode.toDataURL(studentQrUrl(portalOrigin(), s.qr_token), { margin: 1, width: 480, errorCorrectionLevel: "M" });
           } catch {
             url = "";
           }

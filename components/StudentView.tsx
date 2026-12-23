@@ -24,7 +24,7 @@ import QrCode from "@/components/QrCode";
 import ExamSlip from "@/components/ExamSlip";
 import PasswordChangeCard from "@/components/PasswordChangeCard";
 import BooksList from "@/components/BooksList";
-import { studentQrUrl } from "@/lib/qr";
+import { studentQrUrl, portalOrigin } from "@/lib/qr";
 import { dayName, fmtDate, fmtTimeRange, RESULT_STATUS_SHORT } from "@/lib/examHelpers";
 import { localISODate, formatDate } from "@/lib/teacherUi";
 
@@ -74,7 +74,7 @@ export default function StudentView({
   const [recheckMsg, setRecheckMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [origin, setOrigin] = useState("");
   useEffect(() => {
-    setOrigin(window.location.origin);
+    setOrigin(portalOrigin());
   }, []);
 
   async function loadOverview() {

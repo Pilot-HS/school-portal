@@ -1,4 +1,5 @@
 // One printable report card. It only displays what it is given.
+import { portalOrigin } from "@/lib/qr";
 import QrCode from "@/components/QrCode";
 import SchoolLogo from "@/components/SchoolLogo";
 import { RESULT_STATUS_SHORT } from "@/lib/examHelpers";
@@ -120,7 +121,7 @@ export default function ReportCard({
       return id && sig ? `${String(id).slice(0, 8)}.${sig}` : null;
     })
     .filter(Boolean) as string[];
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = typeof window !== "undefined" ? portalOrigin() : "";
   const verifyUrl = student.qr_token && verifyPairs.length > 0 && !unpublished && origin ? `${origin}/v/${student.qr_token}?e=${verifyPairs.join(",")}` : "";
 
   const att = student.attendance;

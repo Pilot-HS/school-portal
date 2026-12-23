@@ -1,7 +1,7 @@
 import QrCode from "@/components/QrCode";
 import SchoolLogo from "@/components/SchoolLogo";
 import { fmtDate, fmtTimeRange } from "@/lib/examHelpers";
-import { studentQrUrl } from "@/lib/qr";
+import { studentQrUrl, portalOrigin } from "@/lib/qr";
 import { useSchool } from "@/components/SchoolProvider";
 
 export type SlipPaper = { id: string; subject: string; exam_date: string | null; day: string; start_time: string | null; end_time: string | null; room: string };
@@ -30,7 +30,7 @@ export default function ExamSlip({
   const sc = useSchool();
   const schoolName = school || sc.name;
   const s = slip.student;
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = typeof window !== "undefined" ? portalOrigin() : "";
   const showRoom = slip.papers.some((p) => p.room);
 
   return (

@@ -7,7 +7,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { supabase } from "@/lib/supabaseClient";
 import AdminLayout from "@/components/AdminLayout";
-import { studentQrUrl } from "@/lib/qr";
+import { studentQrUrl, portalOrigin } from "@/lib/qr";
 import { useSchool } from "@/components/SchoolProvider";
 import { ID_CARD_CSS, IdCardBack, IdCardFront } from "@/components/StudentIdCard";
 import {
@@ -91,7 +91,7 @@ export default function StudentIdCardPage() {
       return;
     }
     let cancelled = false;
-    QRCode.toDataURL(studentQrUrl(window.location.origin, student.qr_token), { margin: 1, width: 480, errorCorrectionLevel: "M" })
+    QRCode.toDataURL(studentQrUrl(portalOrigin(), student.qr_token), { margin: 1, width: 480, errorCorrectionLevel: "M" })
       .then((url: string) => {
         if (!cancelled) setQrSrc(url);
       })

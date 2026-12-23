@@ -1,5 +1,6 @@
 "use client";
 
+import { portalOrigin } from "@/lib/qr";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, Printer, KeyRound } from "lucide-react";
@@ -43,7 +44,7 @@ export default function BulkLoginsPage() {
   const [origin, setOrigin] = useState("");
 
   useEffect(() => {
-    setOrigin(window.location.origin);
+    setOrigin(portalOrigin());
     (async () => {
       const { data: sessionData } = await supabase.auth.getSession();
       const session = sessionData.session;

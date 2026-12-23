@@ -6,7 +6,7 @@ import { Printer, RefreshCw } from "lucide-react";
 import AdminLayout from "@/components/AdminLayout";
 import QrCode from "@/components/QrCode";
 import { fetchClasses } from "@/lib/classes";
-import { studentQrUrl } from "@/lib/qr";
+import { studentQrUrl, portalOrigin } from "@/lib/qr";
 import { teacherApi } from "@/lib/teacherApi";
 import { useAdmin } from "@/lib/useAdmin";
 import SchoolLogo from "@/components/SchoolLogo";
@@ -24,7 +24,7 @@ export default function StudentQrPage() {
   const [msg, setMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [origin, setOrigin] = useState("");
 
-  useEffect(() => { setOrigin(window.location.origin); }, []);
+  useEffect(() => { setOrigin(portalOrigin()); }, []);
 
   const load = useCallback(async () => {
     const { ok, data } = await teacherApi(`/api/admin/qr-students${classId ? `?class_id=${classId}` : ""}`);

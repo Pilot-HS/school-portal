@@ -1,5 +1,6 @@
 "use client";
 
+import { portalOrigin } from "@/lib/qr";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -40,7 +41,7 @@ export default function ImportStudentsPage() {
   const [loginError, setLoginError] = useState("");
   const [origin, setOrigin] = useState("");
   useEffect(() => {
-    setOrigin(window.location.origin);
+    setOrigin(portalOrigin());
   }, []);
 
   async function makeLogins() {

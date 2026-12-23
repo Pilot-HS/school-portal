@@ -1,5 +1,6 @@
 "use client";
 
+import { portalOrigin } from "@/lib/qr";
 import { useCallback, useEffect, useState } from "react";
 import { Download, Printer, KeyRound } from "lucide-react";
 import AdminLayout from "@/components/AdminLayout";
@@ -28,7 +29,7 @@ export default function LoginSheetsPage() {
   const [origin, setOrigin] = useState("");
 
   useEffect(() => {
-    setOrigin(window.location.origin);
+    setOrigin(portalOrigin());
   }, []);
   useEffect(() => {
     if (!loading) fetchClasses().then((r: any) => setClasses(r.data || []));
