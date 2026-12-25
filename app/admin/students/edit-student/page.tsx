@@ -212,6 +212,10 @@ export default function EditStudentPage() {
             </select>
           </div>
           <div className="form-field">
+            <label htmlFor="parent_phone">Parent phone (emergency contact)</label>
+            <input id="parent_phone" name="parent_phone" type="tel" placeholder="0300-1234567" defaultValue={student.parent_phone || ""} />
+          </div>
+          <div className="form-field">
             <label htmlFor="photo">Replace photograph (optional)</label>
             <input id="photo" name="photo" type="file" accept="image/jpeg,image/png" />
           </div>

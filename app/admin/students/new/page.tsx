@@ -158,6 +158,10 @@ export default function NewStudentPage() {
             </select>
           </div>
           <div className="form-field">
+            <label htmlFor="parent_phone">Parent phone (emergency contact, optional)</label>
+            <input id="parent_phone" name="parent_phone" type="tel" placeholder="0300-1234567" />
+          </div>
+          <div className="form-field">
             <label htmlFor="photo">Photograph (optional)</label>
             <input id="photo" name="photo" type="file" accept="image/jpeg,image/png" />
           </div>

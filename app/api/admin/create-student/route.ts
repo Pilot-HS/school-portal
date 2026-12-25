@@ -21,6 +21,10 @@ export async function POST(request: Request) {
   const date_of_birth = (formData.get("date_of_birth") as string) || null;
   const house = (formData.get("house") as string) || null;
   const father_name = ((formData.get("father_name") as string) || "").trim() || null;
+  const parent_phone = ((formData.get("parent_phone") as string) || "").trim() || null;
+  if (parent_phone && !/^[0-9+\-\s()]{7,20}$/.test(parent_phone)) {
+    return NextResponse.json({ error: "Parent phone must be a valid number, for example 0300-1234567" }, { status: 400 });
+  }
   const blood_group = ((formData.get("blood_group") as string) || "").trim() || null;
 
   if (!full_name || !roll_no || !class_id) {
@@ -69,6 +73,7 @@ export async function POST(request: Request) {
       house,
       father_name,
       blood_group,
+      parent_phone,
     })
     .select()
     .single();

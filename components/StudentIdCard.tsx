@@ -1,6 +1,6 @@
 "use client";
 
-import { SCHOOL_ADDRESS, SCHOOL_PHONE, bloodLabel, classLabel, formatCardDate, themeForSection } from "@/lib/idCard";
+import { SCHOOL_ADDRESS, bloodLabel, classLabel, formatCardDate, themeForSection } from "@/lib/idCard";
 import type { CardTheme } from "@/lib/idCard";
 
 // The student ID card (front and back), used by the single card page and by bulk printing.
@@ -20,22 +20,21 @@ export const ID_CARD_CSS = `
 .idc-classline { text-align: center; font-size: 3.9cqw; color: #1d1d1d; }
 .idc-classline b { font-weight: 800; }
 .idc-sep { margin: 0 2.2cqw; color: #888; }
-.idc-back { position: absolute; left: 0; right: 0; bottom: 6.6%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.idc-back { position: absolute; left: 0; right: 0; bottom: 7.8%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
 .idc-back > * { flex-shrink: 0; }
-.idc-details { width: 90%; text-align: center; font-size: 3.3cqw; line-height: 1.35; color: #1f1f1f; }
-.idc-help-title { text-align: center; font-size: 3.3cqw; font-weight: 800; color: var(--idc-ink); letter-spacing: 0.02em; }
-.idc-help-title span { display: inline-block; border-bottom: 0.35cqw solid var(--idc-primary); padding-bottom: 0.8cqw; }
-.idc-bullets { width: 84%; box-sizing: border-box; margin: 0; padding-left: 4.5cqw; font-size: 2.8cqw; line-height: 1.25; color: #222; }
-.idc-bullets li { margin-bottom: 0.7cqw; }
-.idc-bottom { width: 92%; display: flex; align-items: center; gap: 3cqw; }
-.idc-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2.4cqw; }
-.idc-found { box-sizing: border-box; padding: 1.4cqw 1.6cqw; border: 0.5cqw solid var(--idc-primary); border-radius: 2.4cqw; background: #fff; text-align: center; font-size: 2.3cqw; line-height: 1.3; }
-.idc-found strong { display: block; font-size: 2.5cqw; font-weight: 800; margin-bottom: 0.4cqw; }
-.idc-qr { width: 31cqw; flex-shrink: 0; box-sizing: border-box; padding: 1.2cqw; border: 0.5cqw solid var(--idc-primary); border-radius: 2.4cqw; background: #fff; text-align: center; }
+.idc-details { width: 90%; text-align: center; font-size: 3cqw; line-height: 1.22; color: #1f1f1f; }
+.idc-help-title { text-align: center; font-size: 3.1cqw; font-weight: 800; color: var(--idc-ink); letter-spacing: 0.02em; }
+.idc-help-title span { display: inline-block; border-bottom: 0.35cqw solid var(--idc-primary); padding-bottom: 0.7cqw; }
+.idc-note { width: 84%; margin: 0; text-align: center; font-size: 2.5cqw; line-height: 1.25; color: #222; }
+.idc-qrwrap { display: flex; flex-direction: column; align-items: center; gap: 1cqw; }
+.idc-qr { width: 30cqw; box-sizing: border-box; padding: 1.2cqw; border: 0.5cqw solid var(--idc-primary); border-radius: 2.4cqw; background: #fff; }
 .idc-qr img { width: 100%; display: block; }
-.idc-qr span { display: block; margin: 1.3cqw -1cqw 0; white-space: nowrap; font-size: 1.8cqw; font-weight: 800; line-height: 1.2; }
-.idc-emergency { text-align: center; font-size: 2.4cqw; font-weight: 600; color: #222; line-height: 1.3; }
-.idc-emergency b { display: block; font-size: 3cqw; font-weight: 800; }
+.idc-qrcap { font-size: 2cqw; font-weight: 800; letter-spacing: 0.02em; text-align: center; color: #222; white-space: nowrap; }
+.idc-found { width: 86%; box-sizing: border-box; padding: 0.8cqw 2cqw; border: 0.5cqw solid var(--idc-primary); border-radius: 2.4cqw; background: #fff; text-align: center; line-height: 1.3; }
+.idc-found strong { display: block; font-size: 2.4cqw; font-weight: 800; }
+.idc-addr { display: block; font-size: 2.1cqw; color: #333; }
+.idc-emergency { margin-top: 0.8cqw; font-size: 2.4cqw; font-weight: 600; color: #222; }
+.idc-emergency b { margin-left: 1cqw; font-size: 2.9cqw; font-weight: 800; }
 @page { size: A4; margin: 10mm; }
 @media print {
   .idc-sheet { flex-wrap: nowrap; gap: 6mm; }
@@ -109,27 +108,24 @@ export function IdCardBack({ student, qrSrc, logoSrc }: { student: any; qrSrc: s
           <div>Blood Group: {bloodLabel(student.blood_group) || "\u2014"}</div>
         </div>
         <div className="idc-help-title"><span>STUDENT HELPLINE &amp; CARD INFO</span></div>
-        <ul className="idc-bullets">
-          <li>Use this card for daily attendance, library books, lab entry, and exam hall check-in.</li>
-          <li>Keep it with you during school hours and visit the office if lost or damaged.</li>
-        </ul>
-        <div className="idc-bottom">
+        <p className="idc-note">
+          Use this card for attendance, library, lab entry and exam hall check-in. Keep it with you in school and tell the office if it is lost or damaged.
+        </p>
+        <div className="idc-qrwrap">
           <div className="idc-qr">
             {qrSrc ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={qrSrc} alt="QR code" />
             ) : null}
-            <span>SCAN FOR ATTENDANCE,<br />LIBRARY &amp; PORTAL</span>
           </div>
-          <div className="idc-side">
-            <div className="idc-found">
-              <strong>IF FOUND PLEASE RETURN TO SCHOOL OFFICE</strong>
-              {SCHOOL_ADDRESS}
-            </div>
-            <div className="idc-emergency">
-              EMERGENCY CONTACT:
-              <b>{SCHOOL_PHONE}</b>
-            </div>
+          <div className="idc-qrcap">SCAN FOR ATTENDANCE, LIBRARY &amp; PORTAL</div>
+        </div>
+        <div className="idc-found">
+          <strong>IF FOUND PLEASE RETURN TO SCHOOL OFFICE</strong>
+          <span className="idc-addr">{SCHOOL_ADDRESS}</span>
+          <div className="idc-emergency">
+            EMERGENCY CONTACT:
+            <b>{student.parent_phone || "\u2014"}</b>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/adminAuth";
 import { supabaseAdmin, uploadIfPresent } from "@/lib/admissionShared";
-import { BLOOD_GROUPS, BLOOD_UNKNOWN } from "@/lib/idCard";
+import { BLOOD_GROUPS, BLOOD_UNKNOWN, PHONE_PATTERN } from "@/lib/idCard";
 
 function text(formData: FormData, key: string): string | null {
   const value = formData.get(key);
@@ -39,6 +39,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Choose a valid blood group" }, { status: 400 });
     }
     updates.blood_group = blood_group;
+  }
+
+  const parent_phone = text(formData, "parent_phone");
+  if (parent_phone) {
+    if (!PHONE_PATTERN.test(parent_phone)) {
+      return NextResponse.json({ error: "Enter a valid phone number, for example 0300-1234567" }, { status: 400 });
+    }
+    updates.parent_phone = parent_phone;
   }
 
   const date_of_birth = text(formData, "date_of_birth");

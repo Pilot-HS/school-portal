@@ -314,7 +314,7 @@ export default function PrintCardsPage() {
     return (
       <div className="form-field" key={key}>
         <label htmlFor={name}>{label}</label>
-        <input id={name} name={name} type={key === "date_of_birth" ? "date" : "text"} required defaultValue={student[key] || ""} />
+        <input id={name} name={name} type={key === "date_of_birth" ? "date" : key === "parent_phone" ? "tel" : "text"} required defaultValue={student[key] || ""} />
       </div>
     );
   }

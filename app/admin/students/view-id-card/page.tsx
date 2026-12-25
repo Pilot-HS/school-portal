@@ -180,7 +180,7 @@ export default function StudentIdCardPage() {
         <input
           id={`card_${key}`}
           name={key}
-          type={key === "date_of_birth" ? "date" : "text"}
+          type={key === "date_of_birth" ? "date" : key === "parent_phone" ? "tel" : "text"}
           required={required}
           defaultValue={student[key] || ""}
         />

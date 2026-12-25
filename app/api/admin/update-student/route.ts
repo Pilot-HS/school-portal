@@ -64,6 +64,15 @@ export async function POST(request: Request) {
     house,
   };
 
+  // Parent phone is only updated if the form included the field
+  if (formData.has("parent_phone")) {
+    const phone = ((formData.get("parent_phone") as string) || "").trim();
+    if (phone && !/^[0-9+\-\s()]{7,20}$/.test(phone)) {
+      return NextResponse.json({ error: "Parent phone must be a valid number, for example 0300-1234567" }, { status: 400 });
+    }
+    updates.parent_phone = phone || null;
+  }
+
   // Father name and blood group are only updated if the form included the field
   if (formData.has("father_name")) {
     updates.father_name = ((formData.get("father_name") as string) || "").trim() || null;

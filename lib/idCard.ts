@@ -67,9 +67,12 @@ export function bloodLabel(group?: string | null): string {
   return m ? `${m[1]} ${m[2]}ve` : String(group || "");
 }
 
-export type CardFieldKey = "roll_no" | "father_name" | "gr_number" | "date_of_birth" | "blood_group" | "photo";
+export type CardFieldKey = "roll_no" | "father_name" | "gr_number" | "date_of_birth" | "blood_group" | "parent_phone" | "photo";
 
-export const CARD_FIELD_ORDER: CardFieldKey[] = ["roll_no", "father_name", "gr_number", "date_of_birth", "blood_group", "photo"];
+// Phone numbers: digits, +, -, spaces and brackets, 7 to 20 characters
+export const PHONE_PATTERN = /^[0-9+\-\s()]{7,20}$/;
+
+export const CARD_FIELD_ORDER: CardFieldKey[] = ["roll_no", "father_name", "gr_number", "date_of_birth", "blood_group", "parent_phone", "photo"];
 
 export const CARD_FIELD_LABELS: Record<CardFieldKey, string> = {
   roll_no: "Roll number",
@@ -77,6 +80,7 @@ export const CARD_FIELD_LABELS: Record<CardFieldKey, string> = {
   gr_number: "GR number",
   date_of_birth: "Date of birth",
   blood_group: "Blood group",
+  parent_phone: "Parent phone (emergency contact)",
   photo: "Photograph (JPG or PNG)",
 };
 
